@@ -69,7 +69,7 @@ const UI: Record<string, Record<Lang, string>> = {
   about:       { bo: 'ང་ཚོའི་སྐོར།', zh: '关于我们', zht: '關於我們', en: 'About' },
   home:        { bo: 'མདུན་ངོས།', zh: '首页', zht: '首頁', en: 'Home' },
   dictionary:  { bo: 'ཚིག་མཛོད།', zh: '词典', zht: '詞典', en: 'Dictionary' },
-  siteName:    { bo: 'པདྨ་དཀར་པོ།', zh: '白莲花', zht: '白蓮花', en: 'PUNDARIKA' },
+  siteName:    { bo: 'པདྨ་དཀར་པོ།', zh: '白莲花智慧宝藏', zht: '白蓮花智慧寶藏', en: 'Lotus Wisdom Trove' },
   saved:       { bo: 'ཉར་ཚགས།', zh: '收藏', zht: '收藏', en: 'Saved' },
   message:     { bo: 'བསམ་འཆར།', zh: '留言', zht: '留言', en: 'Message' },
   searchBtn:   { bo: 'འཚོལ།', zh: '搜索', zht: '搜尋', en: 'Search' },

@@ -1,14 +1,17 @@
 ---
 layout: page
 title: པདྨ་དཀར་པོ།
-title_i18n: { zh: 白莲花, zht: 白蓮花, en: "PUNDARIKA" }
-# 首页七大类：顺序即显示顺序；新增一类只需加几行
+title_i18n: { zh: 白莲花智慧宝藏, zht: 白蓮花智慧寶藏, en: "Lotus Wisdom Trove" }
+# 首页八大类：顺序即显示顺序；新增一类只需加几行
 catalog:
   style: list
   items:
-    - title: བཀའ་དང་བསྟན་བཅོས་ཀྱི་སྐོར།
+    - title: སྡེ་དགེ་བཀའ་འགྱུར་བཞུགས་སོ།
       link: /ka-bstan/
-      i18n: { zh: 佛经与论著, zht: 佛經與論著, en: "Sutras and Treatises" }
+      i18n: { zh: 德格甘珠尔, zht: 德格甘珠爾, en: "Derge Kangyur" }
+    - title: སྡེ་དགེ་བསྟན་འགྱུར་བཞུགས་སོ།
+      link: /bstan-gyur/
+      i18n: { zh: 德格丹珠尔, zht: 德格丹珠爾, en: "Derge Tengyur" }
     - title: གསུང་འབུམ་སྣ་ཚོགས་ཀྱི་སྐོར།
       link: /gsung-bum/
       i18n: { zh: 各种文集类, zht: 各種文集類, en: "Collected Works" }
