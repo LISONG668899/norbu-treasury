@@ -15,7 +15,7 @@ const fmt = (ts: number) => {
 }
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const url = (p: string) => location.origin + p
-const fileBase = () => `PUNDARIKA-${fmt(Date.now())}`
+const fileBase = () => `LotusWisdomTrove-${fmt(Date.now())}`
 
 function download(blob: Blob, name: string) {
   const a = document.createElement('a')

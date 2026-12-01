@@ -3,14 +3,14 @@ import { withPwa } from '@vite-pwa/vitepress'
 import { fileURLToPath, URL } from 'node:url'
 
 // ============================================================
-// PUNDARIKA · པདྨ་དཀར་པོ། · 站点总配置
+// Lotus Wisdom Trove · པད་མ་དཀར་པོའི་རིག་མཛོད། · 站点总配置
 // 以竹巴噶举网站（drukpa-library）为底本修改：纯藏文、无简繁切换；收录不限于竹巴噶举。
 // ============================================================
 
 const SITE_URL = 'https://www.lotustrove.org'   // 主网址；不带 www 的 lotustrove.org 会自动跳到这里
-const SITE_TITLE = 'པདྨ་དཀར་པོ།'
-const SITE_TITLE_ZH = '白莲'   // 仅作备注，网页上不显示
-const APP_NAME = 'PUNDARIKA'
+const SITE_TITLE = 'པད་མ་དཀར་པོའི་རིག་མཛོད།'
+const SITE_TITLE_ZH = '白莲花智慧宝藏'   // 仅作备注，网页上不显示
+const APP_NAME = 'Lotus Wisdom Trove'
 
 // ===== 图片/大文件存放地址（Cloudflare R2 对象存储）=====
 // 唐卡高清图、PDF 原件等大文件不放进本仓库，而是放在 R2，网页里只放链接。

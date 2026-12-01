@@ -1,6 +1,6 @@
 ---
 layout: page
-title: པདྨ་དཀར་པོ།
+title: པད་མ་དཀར་པོའི་རིག་མཛོད།
 title_i18n: { zh: 白莲花智慧宝藏, zht: 白蓮花智慧寶藏, en: "Lotus Wisdom Trove" }
 # 首页八大类：顺序即显示顺序；新增一类只需加几行
 catalog:

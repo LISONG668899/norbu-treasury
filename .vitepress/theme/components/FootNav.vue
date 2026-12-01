@@ -42,7 +42,7 @@ onBeforeUnmount(() => ro?.disconnect())
   <div ref="bottom" class="pk-bottom">
   <footer class="pk-footer">
     <img class="pk-footer-icon" :src="withBase('/logo-vajra.png')" alt="" />
-    <div class="pk-footer-text">© 2026 PUNDARIKA</div>
+    <div class="pk-footer-text">© 2026 LOTUS WISDOM TROVE</div>
   </footer>
   <div class="pk-band pk-band-bottom" :class="`ui-${lang}`">
     <nav class="pk-nav pk-footnav" :aria-label="t('about')">
