@@ -87,6 +87,7 @@ const UI: Record<string, Record<Lang, string>> = {
   save:        { bo: 'ཉར་ཚགས།', zh: '收藏', zht: '收藏', en: 'Save' },
   unsave:      { bo: 'ཉར་ཟིན།', zh: '已收藏', zht: '已收藏', en: 'Saved' },
   unsaveTip:   { bo: 'ཉར་ཚགས་ལས་ཕྱིར་འདོན།', zh: '再点一下取消收藏', zht: '再點一下取消收藏', en: 'Tap again to remove' },
+  back:        { bo: 'ཕྱིར་ལོག', zh: '返回', zht: '返回', en: 'Back' },
   fontSize:    { bo: 'ཡིག་གཟུགས་ཆེ་ཆུང་།', zh: '字号', zht: '字號', en: 'Text size' },
   fontBig:     { bo: 'ཆེ་རུ་གཏོང་།', zh: '放大', zht: '放大', en: 'Larger' },
   fontSmall:   { bo: 'ཆུང་རུ་གཏོང་།', zh: '缩小', zht: '縮小', en: 'Smaller' },
@@ -111,7 +112,7 @@ const UI: Record<string, Record<Lang, string>> = {
     bo: 'དཔེ་ཆ་ཀློག་སྐབས་ལག་མཛུབ་བམ་ཙི་གུས་ཚིག་ཚན་ཞིག་བདམས་ན་“AI ཡིག་སྒྱུར།”ཞེས་པའི་མཐེབ་གནོན་ཞིག་ཐོན་ཡོང་། ཡིག་སྒྱུར་ཐོན་རྗེས་“ཡིག་སྒྱུར་ཉར་ཚགས།”ལ་མནན་ན། ཚིག་ཚན་དེ་དང་ཡིག་སྒྱུར་གཉིས་ཀ་འདིར་ཉར་ཚགས་བྱེད་ཐུབ། དཔེ་ཆའི་ཤོག་ངོས་སྟེང་གི་“ཉར་ཚགས་སུ་འཇུག”ལ་མནན་ན་དཔེ་ཆ་ཧྲིལ་པོ་ཉར་ཚགས་བྱེད་ཐུབ་ཅིང་། གང་དུ་བཀླགས་པའང་དྲན་པར་འཛིན།',
     zh: '阅读经文时，用手指或鼠标选中一段藏文，会出现“AI 翻译”按钮；译文出来后点“收藏译文”，这一段原文和译文就会一起收进这里。在经文页面点“收藏”，可以收藏整部经典，还会记住您读到哪里，下次点“继续阅读”就能接着读。',
     zht: '閱讀經文時，用手指或滑鼠選中一段藏文，會出現“AI 翻譯”按鈕；譯文出來後點“收藏譯文”，這一段原文和譯文就會一起收進這裡。在經文頁面點“收藏”，可以收藏整部經典，還會記住您讀到哪裡，下次點“繼續閱讀”就能接著讀。',
-    en: 'While reading, select a passage of Tibetan with your finger or mouse and a “AI translation” button appears; once the translation shows, tap “Save translation” and the passage and its translation are kept here together. Tap “Save” on a text page to keep the whole text — it also remembers where you stopped, so “Continue reading” takes you back there.'
+    en: 'While reading, select a passage of Tibetan with your finger or mouse and an “AI translation” button appears; once the translation shows, tap “Save translation” and the passage and its translation are kept here together. Tap “Save” on a text page to keep the whole text — it also remembers where you stopped, so “Continue reading” takes you back there.'
   },
   exportAll:   { bo: 'ཕྱིར་འདྲེན།', zh: '导出全部', zht: '導出全部', en: 'Export all' },
   expPdf:      { bo: 'པར་འདེབས་སམ་ PDF', zh: '打印或存为 PDF', zht: '列印或存為 PDF', en: 'Print or save as PDF' },

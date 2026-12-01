@@ -11,6 +11,7 @@ import { data as pages } from '../catalog.data.mts'
 
 import SearchInline from './SearchInline.vue'
 import ReadSize from './ReadSize.vue'
+import BackButton from './BackButton.vue'
 import { isTextPath, textTitle } from '../textmode'
 
 const { isDark, frontmatter, page } = useData()
@@ -145,5 +146,6 @@ function onLang(v: Lang) {
     </button>
     <ReadSize />
   </div>
+  <BackButton />
 
 </template>

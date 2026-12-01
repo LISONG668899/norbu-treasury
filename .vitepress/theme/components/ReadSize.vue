@@ -25,11 +25,14 @@ onMounted(() => {
   idx.value = i >= 0 ? i : 2
   apply()
 })
+// 只在浏览器里显示（服务器预先生成的网页里不放，避免出现两个按钮）
+const ready = ref(false)
+onMounted(() => { ready.value = true })
 </script>
 
 <template>
   <Teleport to="body">
-    <div class="pk-size" :class="{ open }">
+    <div v-if="ready" class="pk-size" :class="{ open }">
       <template v-if="open">
         <button class="pk-size-btn" type="button" :aria-label="t('fontBig')" :disabled="idx === STEPS.length - 1" @click="step(1)">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
