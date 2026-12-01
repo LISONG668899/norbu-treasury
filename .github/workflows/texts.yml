@@ -1,5 +1,7 @@
 # 经文自动上传到 Cloudflare R2（存储桶 lotustrove-texts）
 # texts/ 文件夹有改动并推送到 main 时运行；只上传有改动的文件，删掉的经文也会从 R2 删除。
+# 德格甘珠尔、丹珠尔直接取自藏汉佛教精华网站仓库（LISONG668899/dharma-trove）整理好的数据；
+# 那边的数据更新后，在 GitHub → Actions → 本流程 → Run workflow 手动运行一次即可。
 # 需要在 GitHub 仓库 Settings → Secrets and variables → Actions 里设置：
 #   R2_ACCESS_KEY_ID、R2_SECRET_ACCESS_KEY（R2 → 管理 API 令牌，权限“对象读和写”）
 #   CLOUDFLARE_ACCOUNT_ID（存储桶所在的 Cloudflare 帐户 ID）
@@ -28,6 +30,16 @@ jobs:
       BUCKET: lotustrove-texts
     steps:
       - uses: actions/checkout@v4
+
+      - name: 取来甘珠尔、丹珠尔数据（藏汉佛教精华）
+        uses: actions/checkout@v4
+        with:
+          repository: LISONG668899/dharma-trove
+          path: _canon
+          sparse-checkout: |
+            docs/public/canon/kangyur
+            docs/public/canon/tengyur
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -44,11 +56,14 @@ jobs:
           fi
 
       - name: 生成经文并与上次比对
+        env:
+          CANON_DIR: _canon/docs/public/canon
         run: node scripts/texts.mjs stage .r2-old.json
 
       - name: 上传有改动的
         run: |
           if [ -d .r2/stage ] && [ -n "$(ls -A .r2/stage)" ]; then
+            aws configure set default.s3.max_concurrent_requests 32
             aws s3 cp .r2/stage "s3://$BUCKET/" --recursive --endpoint-url "$R2" \
               --content-type "application/json; charset=utf-8" --only-show-errors
           fi

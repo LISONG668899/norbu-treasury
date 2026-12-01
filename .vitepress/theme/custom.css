@@ -912,3 +912,16 @@ html[lang="en"] .pk-item-name { letter-spacing: .01em; }
 }
 .dark .pk-nav-btn.on { color: var(--pk-band-ink) !important; background: var(--pk-sel); }
 .dark .pk-footer-icon { filter: brightness(1.45) saturate(1.05); }
+
+/* ---- 甘珠尔、丹珠尔：每一面（叶码）一段，段前小字标出函与叶码，如 “ཀ 1b” ---- */
+.rz-text .rz-folio {
+  margin: var(--s2) 0 2px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--pk-ink-3);
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* 一函的经文很长：屏幕外的段落先不排版，打开和滚动都更快 */
+.rz-text .bo, .rz-text .rz-folio { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+.rz-text .rz-folio { contain-intrinsic-size: auto 22px; }

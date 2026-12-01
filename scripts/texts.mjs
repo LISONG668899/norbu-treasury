@@ -63,10 +63,64 @@ function toHtml(body) {
     .map((p) => `<p class="bo">${escHtml(p.replace(/\n/g, ' '))}</p>`).join('\n')
 }
 
-function build() {
-  const files = {}           // R2 键名 → 内容
-  const lists = {}           // 文件夹 → [{ title, link, order, key }]
-  const titles = []
+// ---------- 德格甘珠尔、丹珠尔：直接取自藏汉佛教精华网站（dharma-trove）已整理好的数据 ----------
+// CANON_DIR = dharma-trove 仓库的 docs/public/canon（GitHub Actions 自动取来）；不设就跳过。
+// 每一部经按“函”拆开：同一部经跨几函，就在每一函里各出现一次，只含该函的叶面。
+export const CANON = [
+  {
+    coll: 'kangyur', prefix: 'ka-bstan',
+    secs: {
+      'འདུལ་བ།': 'dul-ba', 'འབུམ།': 'bum', 'ཉི་ཁྲི།': 'nyi-khri', 'ཁྲི་བརྒྱད།': 'khri-brgyad', 'ཁྲི་པ།': 'khri-pa',
+      'བརྒྱད་སྟོང་པ།': 'brgyad-stong', 'ཤེས་རབ་སྣ་ཚོགས།': 'sher-sna-tshogs', 'ཕལ་ཆེན།': 'phal-chen',
+      'དཀོན་བརྩེགས།': 'dkon-brtsegs', 'མདོ་སྡེ།': 'mdo-sde', 'རྒྱུད་འབུམ།': 'rgyud-bum', 'རྙིང་རྒྱུད།': 'rnying-rgyud',
+      'དྲི་མེད་འོད།': 'dri-med-od', 'གཟུངས་འདུས།': 'gzungs-dus', 'དཀར་ཆག': 'dkar-chag'
+    }
+  },
+  {
+    coll: 'tengyur', prefix: 'bstan-gyur',
+    secs: {
+      'བསྟོད་ཚོགས།': 'bstod-tshogs', 'རྒྱུད་འགྲེལ།': 'rgyud-grel', 'ཤེར་ཕྱིན།': 'sher-phyin', 'དབུ་མ།': 'dbu-ma',
+      'མདོ་སྡེ།': 'mdo-grel', 'སེམས་ཙམ།': 'sems-tsam', 'མངོན་པ།': 'mngon-pa', 'འདུལ་བ།': 'dul-ba',
+      'སྐྱེས་རབས།': 'skyes-rabs', 'འཁྲི་ཤིང།': 'khri-shing', 'སྤྲིང་ཡིག': 'spring-yig', 'ཚད་མ།': 'tshad-ma',
+      'སྒྲ་མདོ།': 'sgra-mdo', 'གསོ་རིག': 'gso-rig', 'སྣ་ཚོགས།': 'sna-tshogs'
+    }
+  }
+]
+
+/** 篇名末尾加 །（ཀ ག ཤ 结尾照例不加；ང 后保留 ་） */
+export function withShad(t) {
+  t = t.trim().replace(/[།༎\s]+$/, '')
+  t = t.replace(/(?<!ང)་$/, '')
+  return /[ཀགཤ][ཱ-྄]*$/.test(t) ? t : t + '།'
+}
+
+function* canonItems(dir) {
+  for (const c of CANON) {
+    const base = path.join(dir, c.coll)
+    if (!fs.existsSync(path.join(base, 'catalog.json'))) continue
+    const catalog = JSON.parse(fs.readFileSync(path.join(base, 'catalog.json'), 'utf8'))
+    const vols = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(base, 'vols.json'), 'utf8')).map(([n, sec]) => [n, sec]))
+    for (let i = 0; i < catalog.length; i++) {
+      const e = catalog[i]
+      const byVol = new Map()
+      e.parts.forEach(([vol], k) => { if (!byVol.has(vol)) byVol.set(vol, []); byVol.get(vol).push(k + 1) })
+      for (const [vol, parts] of byVol) {
+        const sec = c.secs[vols[vol] || e.sec]
+        if (!sec) throw new Error(`未知部类：${vols[vol] || e.sec}（${c.coll} ${e.t}）`)
+        const out = [`<h1 class="rz-t-title">${escHtml(withShad(e.title))}</h1>`]
+        for (const p of parts) {
+          const d = JSON.parse(fs.readFileSync(path.join(base, e.t, `${p}.json`), 'utf8'))
+          for (const [label, text] of d.paras) {
+            out.push(`<div class="rz-folio">${escHtml(label)}</div>`, `<p class="bo">${escHtml(text)}</p>`)
+          }
+        }
+        yield { key: `${c.prefix}/${sec}/${vol}/${e.t}`, title: withShad(e.title), order: i, html: out.join('\n') }
+      }
+    }
+  }
+}
+
+function* sourceItems() {
   const errors = []
   for (const file of walk(SRC)) {
     const key = path.relative(SRC, file).split(path.sep).join('/').replace(/\.md$/, '')
@@ -74,55 +128,86 @@ function build() {
     const { fm, body } = parse(fs.readFileSync(file, 'utf8'))
     const title = (fm.title || '').trim()
     if (!title) { errors.push(`缺少 title：${key}`); continue }
-    files[`texts/${key}.json`] = JSON.stringify({ title, html: toHtml(body) })
-    const dir = key.includes('/') ? key.slice(0, key.lastIndexOf('/')) : ''
-    ;(lists[dir] ||= []).push({ title, link: `/t/${key}`, order: Number(fm.order) || Infinity, key })
-    titles.push([key, title])
+    yield { key, title, order: Number(fm.order) || Infinity, html: toHtml(body) }
   }
-  for (const [dir, items] of Object.entries(lists)) {
-    if (!dir) continue
-    items.sort((a, b) => a.order - b.order || a.key.localeCompare(b.key))
-    files[`lists/${dir}.json`] = JSON.stringify(items.map(({ title, link }) => ({ title, link })))
-  }
-  files['_index/titles.json'] = JSON.stringify(titles)
   if (errors.length) {
     console.error(errors.join('\n'))
     process.exit(1)
   }
-  return files
+  if (process.env.CANON_DIR) yield* canonItems(process.env.CANON_DIR)
+}
+
+/** 逐个产出 [R2 键名, 内容]：每篇经文，最后是各文件夹清单与篇名索引 */
+function* build() {
+  const lists = {}
+  const titles = []
+  for (const it of sourceItems()) {
+    yield [`texts/${it.key}.json`, JSON.stringify({ title: it.title, html: it.html })]
+    const dir = it.key.includes('/') ? it.key.slice(0, it.key.lastIndexOf('/')) : ''
+    ;(lists[dir] ||= []).push({ title: it.title, link: `/t/${it.key}`, order: it.order, key: it.key })
+    titles.push([it.key, it.title])
+  }
+  for (const [dir, items] of Object.entries(lists)) {
+    if (!dir) continue
+    items.sort((a, b) => a.order - b.order || a.key.localeCompare(b.key))
+    yield [`lists/${dir}.json`, JSON.stringify(items.map(({ title, link }) => ({ title, link })))]
+  }
+  yield ['_index/titles.json', JSON.stringify(titles)]
 }
 
 const sha = (s) => crypto.createHash('sha1').update(s).digest('hex')
-function writeAll(dir, files) {
-  for (const [k, v] of Object.entries(files)) {
-    const f = path.join(dir, k)
-    fs.mkdirSync(path.dirname(f), { recursive: true })
-    fs.writeFileSync(f, v)
-  }
-}
 
 const [cmd, oldPath] = process.argv.slice(2)
-const files = build()
 fs.rmSync(OUT, { recursive: true, force: true })
+const write = (dir, k, v) => {
+  const f = path.join(dir, k)
+  fs.mkdirSync(path.dirname(f), { recursive: true })
+  fs.writeFileSync(f, v)
+}
 if (cmd === 'build') {
-  writeAll(path.join(OUT, 'out'), files)
-  console.log(`已生成 ${Object.keys(files).length} 个文件到 .r2/out`)
+  let n = 0
+  for (const [k, v] of build()) { write(path.join(OUT, 'out'), k, v); n++ }
+  console.log(`已生成 ${n} 个文件到 .r2/out`)
 } else if (cmd === 'stage') {
   let old = {}
   try { old = JSON.parse(fs.readFileSync(oldPath, 'utf8')) } catch {}
   const manifest = {}
-  const changed = {}
-  for (const [k, v] of Object.entries(files)) {
+  let changed = 0, texts = 0, bytes = 0
+  for (const [k, v] of build()) {
     manifest[k] = sha(v)
-    if (old[k] !== manifest[k]) changed[k] = v
+    if (k.startsWith('texts/')) texts++
+    if (old[k] !== manifest[k]) { write(path.join(OUT, 'stage'), k, v); changed++; bytes += Buffer.byteLength(v) }
   }
   const deleted = Object.keys(old).filter((k) => !(k in manifest))
-  writeAll(path.join(OUT, 'stage'), changed)
+  fs.mkdirSync(OUT, { recursive: true })
   fs.writeFileSync(path.join(OUT, 'deleted.txt'), deleted.join('\n') + (deleted.length ? '\n' : ''))
   fs.writeFileSync(path.join(OUT, '_manifest.json'), JSON.stringify(manifest))
-  const n = Object.keys(files).filter((k) => k.startsWith('texts/')).length
-  console.log(`经文 ${n} 篇；本次上传 ${Object.keys(changed).length} 个文件，删除 ${deleted.length} 个`)
+  console.log(`经文 ${texts} 篇；本次上传 ${changed} 个文件（${(bytes / 1048576).toFixed(1)} MB），删除 ${deleted.length} 个`)
+} else if (cmd === 'pages') {
+  // 生成甘珠尔、丹珠尔的目录页：部类（第二层）→ 函的小房子（第三层）→ 本函各篇（清单从 R2 取）
+  const dir = process.env.CANON_DIR
+  if (!dir) { console.error('请设置 CANON_DIR'); process.exit(1) }
+  const page = (title, comment, catalog) => `---\nlayout: page\ntitle: ${title}\n# ${comment}\nsearch: false\ncatalog:\n${catalog}---\n\n<Catalog />\n`
+  for (const c of CANON) {
+    const vols = JSON.parse(fs.readFileSync(path.join(dir, c.coll, 'vols.json'), 'utf8'))
+    const root = path.join(ROOT, c.prefix)
+    for (const name of fs.readdirSync(root)) {
+      if (fs.statSync(path.join(root, name)).isDirectory()) fs.rmSync(path.join(root, name), { recursive: true })
+    }
+    for (const [secBo, sec] of Object.entries(c.secs)) {
+      const mine = vols.filter(([, s]) => s === secBo)
+      if (!mine.length) continue
+      const items = mine.map(([n, , letter]) =>
+        `    - title: ${letter || secBo}\n      link: /${c.prefix}/${sec}/${n}/\n`).join('')
+      write(root, `${sec}/index.md`, page(secBo, '第三层：函（藏文字母小房子）。由 node scripts/texts.mjs pages 生成', `  style: shrine\n  items:\n${items}`))
+      for (const [n, , letter] of mine) {
+        write(root, `${sec}/${n}/index.md`, page(letter || secBo, '本函各篇：清单存放在 R2（由 GitHub Actions 从藏汉佛教精华的数据生成）',
+          `  style: list\n  texts: ${c.prefix}/${sec}/${n}\n`))
+      }
+    }
+    console.log(`${c.prefix}: ${Object.keys(c.secs).length} 部类，${vols.length} 函`)
+  }
 } else {
-  console.error('用法：node scripts/texts.mjs build | stage <旧清单.json>')
+  console.error('用法：node scripts/texts.mjs build | stage <旧清单.json> | pages')
   process.exit(1)
 }
