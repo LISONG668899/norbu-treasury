@@ -182,7 +182,7 @@ body, .pk-item, .pk-searchbox, .pk-nav-btn { transition: background-color .25s, 
 .pk-footer::before { content: ''; position: absolute; left: 0; right: 0; top: -8px; height: 8px; pointer-events: none;
   background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--pk-bg) 55%, transparent)); }   /* 渐隐只留很短很淡的一道 */
 .Layout { padding-bottom: calc(var(--bottom-h) + var(--foot-gap)); box-sizing: border-box; }   /* 内容最后一行与金刚杵之间留出与上方统一的间距 */
-.pk-mt-card { bottom: calc(var(--bottom-h) + 8px); max-height: 50vh; }
+
 .pk-search-panel { max-height: calc(100dvh - var(--bottom-h) - 200px); }
 .pk-band { width: 100%; background: var(--pk-band); background-image: var(--pk-band-img); background-size: 627px 627px; background-repeat: repeat; color: var(--pk-band-ink); transition: background-color .25s; }
 /* 横屏时避开刘海和圆角 */
@@ -554,16 +554,21 @@ html[lang="en"] .pk-title-main:not(.is-bo) { letter-spacing: .01em; }
   -webkit-user-select: none;
   user-select: none;
 }
-/* 译文卡片：固定在屏幕下方（手机在底部黄条之上） */
+/* 手机：按钮固定在页眉下方正中（或底部），不跟着选区走 */
+.pk-mt-btn { position: fixed; height: 40px; padding: 0 18px; animation: pk-fade-in .18s ease-out; }
+.pk-mt-btn.mobile { font-size: 15px; box-shadow: 0 6px 18px rgba(0, 0, 0, .22); }
+@keyframes pk-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pk-mt-btn { animation: none; } }
+/* 译文窗口：出现在屏幕正中，手机和电脑一样（与藏汉佛教精华网站同一方案） */
 .pk-mt-card {
   position: fixed;
   z-index: 80;
   left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
+  top: 50%;
+  transform: translate(-50%, -50%);
   box-sizing: border-box;
-  width: min(680px, calc(100vw - 32px));
-  max-height: min(60vh, 520px);
+  width: min(640px, calc(100vw - 24px));
+  max-height: min(72vh, calc(100vh - 32px));
   display: flex;
   flex-direction: column;
   border: 1px solid var(--pk-edge);
@@ -583,13 +588,13 @@ html[lang="en"] .pk-title-main:not(.is-bo) { letter-spacing: .01em; }
 .pk-mt-body { padding: 12px 16px; overflow-y: auto; overscroll-behavior: contain; }
 .pk-mt-src {
   margin: 0 0 10px;
-  font-family: var(--font-bo); font-size: 13px; line-height: 1.75; color: var(--pk-ink-3);   /* 2026-12-01 缩小两号，多显示一些 */
-  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  font-family: var(--font-bo); font-size: 15px; line-height: 1.95; color: var(--pk-ink-2);   /* 原文完整显示 */
 }
-.pk-mt-out { margin: 0; font-family: var(--font-ui); font-size: 15px; line-height: 1.85; color: var(--pk-ink); white-space: pre-wrap; text-align: justify; }
+.pk-mt-out { margin: 0; padding-left: 12px; border-left: 3px solid var(--pk-gold-ink); font-family: var(--font-ui); font-size: 16px; line-height: 1.85; color: var(--pk-ink); white-space: pre-wrap; text-align: justify; }
 .pk-mt-out:lang(en) { text-align: left; }
 .pk-mt-status { margin: 0; font-family: var(--font-ui); font-size: 15px; color: var(--pk-ink-3); }
 .pk-mt-status.err { color: #9a5a3a; }
+.pk-mt-retry { margin-left: 8px; }
 .pk-mt-foot {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
   padding: 8px 12px 10px 16px;
