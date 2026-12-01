@@ -112,6 +112,18 @@ async function run() {
     list.push({ path, title: r.title, snippet: makeSnippet(text, terms) })
   }
   hits.value = list
+  // 存放在 R2 的经文：由服务器搜索（/api/search），结果接在后面
+  try {
+    const r = await fetch(`/api/search?q=${encodeURIComponent(query)}`)
+    if (my !== runId) return
+    if (r.ok) {
+      const more = ((await r.json()) as { path: string; title: string; snippet?: string }[])
+        .filter((h) => !list.some((x) => x.path === h.path))
+        .map((h) => ({ path: h.path, title: h.title, snippet: h.snippet ? makeSnippet(h.snippet, terms) : '' }))
+      hits.value = [...list, ...more]
+    }
+  } catch {}
+  if (my !== runId) return
   busy.value = false
   done.value = true
 }

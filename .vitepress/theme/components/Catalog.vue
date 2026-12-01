@@ -16,7 +16,7 @@
 //   · 两函以上：显示经龛，每行 4 个；
 //       总数 2–4 个 → 一行居中
 //       最后一行剩 1 个 → 居中；剩 2 个 → 一左一右；剩 3 个 → 左、中、右
-import { computed } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import { useI18n, localeOf, localePath, rootPathOf } from '../i18n'
 import { data as pages } from '../catalog.data.mts'
@@ -36,7 +36,20 @@ const style = computed(() => cat.value.style || 'list')
 const info = (link?: string) => (link ? pages[rootPathOf(link)] : undefined)
 const hasContent = (link?: string) => {
   const p = info(link)
-  return !!p && (p.text || (p.items || []).some((x) => x.link))
+  return !!p && (p.text || !!p.texts || (p.items || []).some((x) => x.link))
+}
+
+// 文章清单存放在 R2（catalog.texts: 文件夹）：打开页面时向 /api/list 取
+const remote = ref<Record<string, Item[]>>({})
+async function fetchList(dir?: string) {
+  if (!dir || remote.value[dir]) return
+  try {
+    const r = await fetch(`/api/list?d=${encodeURIComponent(dir)}`)
+    const items = r.ok ? ((await r.json()) as Item[]) : []
+    remote.value = { ...remote.value, [dir]: items }
+  } catch {
+    remote.value = { ...remote.value, [dir]: [] }
+  }
 }
 
 // 经龛：只保留有内容的函
@@ -46,6 +59,7 @@ const volumes = computed(() => items.value.filter((it) => hasContent(it.link)))
 const singleList = computed<Item[]>(() => {
   if (style.value !== 'shrine' || volumes.value.length !== 1) return []
   const p = info(volumes.value[0].link)
+  if (p?.texts) return remote.value[p.texts] || []
   const loc = localeOf(route.path)
   return (p?.items || []).map((x) => {
     if (!x.link || !loc) return x
@@ -74,7 +88,27 @@ const placed = computed(() => {
 
 // 内容未定时先画空框：catalog.slots = 框的个数（style: list 单列，grid 两列），框里不写字
 const slots = computed(() => Number(cat.value.slots) || 0)
-const listItems = computed(() => (style.value === 'shrine' ? singleList.value : items.value))
+const ownTexts = computed(() => (cat.value.texts ? String(cat.value.texts) : ''))
+const listItems = computed(() => {
+  if (style.value === 'shrine') return singleList.value
+  if (ownTexts.value) return remote.value[ownTexts.value] || []
+  return items.value
+})
+// 清单还在路上时不显示“内容即将上线”
+const waiting = computed(() => {
+  if (ownTexts.value) return !remote.value[ownTexts.value]
+  if (style.value === 'shrine' && volumes.value.length === 1) {
+    const d = info(volumes.value[0].link)?.texts
+    return !!d && !remote.value[d]
+  }
+  return false
+})
+function loadRemote() {
+  if (ownTexts.value) fetchList(ownTexts.value)
+  if (style.value === 'shrine' && volumes.value.length === 1) fetchList(info(volumes.value[0].link)?.texts)
+}
+onMounted(loadRemote)
+watch(() => route.path, loadRemote)
 const showShrines = computed(() => style.value === 'shrine' && volumes.value.length >= 2)
 </script>
 
@@ -107,6 +141,8 @@ const showShrines = computed(() => style.value === 'shrine' && volumes.value.len
     <div v-else-if="slots" :class="style === 'grid' ? 'pk-grid' : 'pk-list'">
       <span v-for="i in slots" :key="i" class="pk-item is-slot" aria-hidden="true"></span>
     </div>
+
+    <p v-else-if="waiting" class="pk-empty">{{ t('loading') }}</p>
 
     <p v-else-if="!listItems.length" class="pk-empty">{{ t('empty') }}</p>
 

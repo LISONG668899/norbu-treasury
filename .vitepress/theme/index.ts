@@ -1,5 +1,9 @@
 import DefaultTheme from 'vitepress/theme'
 import { h } from 'vue'
+import { useRoute } from 'vitepress'
+import NotFound from 'vitepress/dist/client/theme-default/NotFound.vue'
+import TextReader from './components/TextReader.vue'
+import { isTextPath } from './textmode'
 import SiteHeader from './components/SiteHeader.vue'
 import FootNav from './components/FootNav.vue'
 import Catalog from './components/Catalog.vue'
@@ -19,9 +23,12 @@ export default {
     app.component('MediaImage', MediaImage)
   },
   Layout() {
+    const route = useRoute()
     return h(DefaultTheme.Layout, null, {
       'layout-top': () => h(SiteHeader),
-      'layout-bottom': () => h(FootNav)
+      'layout-bottom': () => h(FootNav),
+      // /t/ 开头的经文网址没有对应的页面文件，VitePress 会当作“找不到页面”，这里换成经文阅读页
+      'not-found': () => (isTextPath(route.path) ? h(TextReader) : h(NotFound))
     })
   }
 }

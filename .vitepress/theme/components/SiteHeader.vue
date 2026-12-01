@@ -10,6 +10,7 @@ import TopNav from './TopNav.vue'
 import { data as pages } from '../catalog.data.mts'
 
 import SearchInline from './SearchInline.vue'
+import { isTextPath, textTitle } from '../textmode'
 
 const { isDark, frontmatter, page } = useData()
 const route = useRoute()
@@ -25,8 +26,10 @@ onMounted(() => {
 })
 
 const isHome = computed(() => rootPathOf(route.path).replace(/index\.html$/, '') === '/')
-const isText = computed(() => frontmatter.value.text === true)
-const title = computed(() => String(frontmatter.value.title || page.value.title || ''))
+// 经文页：本站页面里写了 text: true 的，或存放在 R2、网址以 /t/ 开头的
+const isR2Text = computed(() => isTextPath(route.path))
+const isText = computed(() => frontmatter.value.text === true || isR2Text.value)
+const title = computed(() => isR2Text.value ? textTitle.value : String(frontmatter.value.title || page.value.title || ''))
 // 本页标题：就用上一层目录里给这一页起的名字（按钮上写什么，标题就是什么），不加任何括号装饰。
 // 从第二层开始全部只用藏文，切换语言不改变；只有界面页（关于、收藏、词典、留言）随语言显示。
 const parentItem = computed(() => {
@@ -39,10 +42,11 @@ const parentItem = computed(() => {
 })
 const isUi = computed(() => frontmatter.value.ui_page === true)
 const pageTitle = computed(() => {
+  if (isR2Text.value) return textTitle.value
   if (isUi.value) return name(String(frontmatter.value.title_bo || title.value), frontmatter.value.title_i18n)
   return parentItem.value ? parentItem.value.title : String(frontmatter.value.title_bo || title.value)
 })
-const path = computed(() => route.path)
+const path = computed(() => (isR2Text.value ? rootPathOf(route.path) : route.path))
 const homeLink = computed(() => withBase(localePath(lang.value, '/')))
 
 const savedNow = ref(false)

@@ -18,7 +18,6 @@
     dpe-tshogs/                    དཔེ་ཚོགས་ཕྱོགས་བསྒྲིགས་སྐོར།
     chos-byung/                    ཆོས་འབྱུང་དང་ལོ་རྒྱུས་སྐོར།
       ka/                          第三层：ཀ 函所收各篇
-      pad-dkar-chos-byung/         正文样张（text: true → 显示收藏按钮）
     rnam-thar/                     རྣམ་ཐར་གསེར་ཕྲེང་གི་སྐོར།
     sgrub-thabs/                   སྒྲུབ་ཐབས་དང་ཆོ་གའི་སྐོར།
     rig-gzhung/                    གནའ་དེང་རིག་གཞུང་གི་སྐོར།
@@ -65,3 +64,19 @@ Cloudflare → Workers & Pages → 本项目 → Settings → Bindings → Add �
 
 本地开发不设该变量时，图片从 `public/media/` 读取（该文件夹已排除在仓库之外）。
 PWA 离线缓存只缓存网站本身，R2 的原图不缓存，缩略图最多缓存 300 张。
+
+## 经文存放在 Cloudflare R2
+
+Cloudflare Pages 免费版每个网站最多 20,000 个文件，经文一多就会超出，所以经文正文不生成网页文件，而是存放在 R2：
+
+- 原稿：`texts/<文件夹>/<篇名>.md`（文件夹、篇名只用英文字母、数字、- _），开头写 `title:` 篇名；正文可写 HTML 或纯藏文段落（空一行分段）。格式说明见 `scripts/texts.mjs` 开头。
+- 网址：`/t/<文件夹>/<篇名>`，由 `functions/t/[[path]].js` 从 R2 取出正文，浏览器里由 `TextReader.vue` 显示（翻译、收藏、阅读位置照常可用）。
+- 目录页：在 frontmatter 写 `catalog: { style: list, texts: <文件夹> }`，该文件夹的文章清单自动从 R2 取出。
+- 搜索：R2 经文的篇名由 `/api/search` 搜索，结果接在站内搜索结果后面。
+- 上传：推送到 GitHub 后，`.github/workflows/texts.yml` 自动运行 `scripts/texts.mjs`，只上传有改动的文件，删掉的也会从 R2 删除。
+
+Cloudflare 设置（师兄帐户里的 lotustrove 项目）：
+- R2 存储桶 `lotustrove-texts`，在 Pages 项目 → 设置 → 绑定 里绑定为 `TEXTS`；
+- R2 存储桶 `lotustrove-media`（图片、PDF），自定义域 `media.lotustrove.org`，环境变量 `VITE_MEDIA_BASE`；
+- KV 命名空间 `TRANSLATIONS`（绑定变量名也是 `TRANSLATIONS`），缓存选段翻译；
+- GitHub 仓库 Secrets：`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`CLOUDFLARE_ACCOUNT_ID`。

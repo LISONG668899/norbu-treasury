@@ -16,7 +16,7 @@ const LOCALES = [
   { dir: 'zh-hant', key: 'zht', fallback: 'zh' },
   { dir: 'en', key: 'en', fallback: null }
 ]
-const SKIP = new Set(['node_modules', '.vitepress', '.git', 'public', 'functions', 'scripts', ...LOCALES.map((l) => l.dir)])
+const SKIP = new Set(['node_modules', '.vitepress', 'texts', '.r2', '.github', '.git', 'public', 'functions', 'scripts', ...LOCALES.map((l) => l.dir)])
 
 function walk(dir, out = []) {
   for (const name of fs.readdirSync(dir)) {

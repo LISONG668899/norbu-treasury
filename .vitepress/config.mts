@@ -39,7 +39,7 @@ export default withPwa(defineConfig({
 
   // 链接用 /chos-mdzod/ka/ 这样的短英文路径：藏文路径会被编码成很长的 %E0%BD… 串
   cleanUrls: false,
-  srcExclude: ['README.md'],   // 说明文件不生成网页
+  srcExclude: ['README.md', 'texts/**'],   // 说明文件不生成网页
   sitemap: { hostname: SITE_URL },
   lastUpdated: false,
 
@@ -160,6 +160,8 @@ export default withPwa(defineConfig({
     },
     workbox: {
       globPatterns: ['**/*.{js,css,html,woff2,png,svg,ico}'],
+      // /t/ 开头的经文网址由服务器从 R2 取正文，不能被离线缓存拦下换成首页
+      navigateFallbackDenylist: [/^\/t\//, /^\/api\//],
       globIgnores: ['media/**'],
       maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       cleanupOutdatedCaches: true,

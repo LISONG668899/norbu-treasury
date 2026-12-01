@@ -1,0 +1,65 @@
+# 经文自动上传到 Cloudflare R2（存储桶 lotustrove-texts）
+# texts/ 文件夹有改动并推送到 main 时运行；只上传有改动的文件，删掉的经文也会从 R2 删除。
+# 需要在 GitHub 仓库 Settings → Secrets and variables → Actions 里设置：
+#   R2_ACCESS_KEY_ID、R2_SECRET_ACCESS_KEY（R2 → 管理 API 令牌，权限“对象读和写”）
+#   CLOUDFLARE_ACCOUNT_ID（存储桶所在的 Cloudflare 帐户 ID）
+name: 上传经文到 R2
+
+on:
+  push:
+    branches: [main]
+    paths: ['texts/**', 'scripts/texts.mjs', '.github/workflows/texts.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: texts-r2
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: lotustrove-texts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 检查 R2 密钥
+        run: aws s3 ls "s3://$BUCKET/" --endpoint-url "$R2" > /dev/null
+
+      - name: 取出上次上传的清单
+        run: |
+          if aws s3 ls "s3://$BUCKET/_manifest.json" --endpoint-url "$R2" > /dev/null 2>&1; then
+            aws s3 cp "s3://$BUCKET/_manifest.json" .r2-old.json --endpoint-url "$R2" --only-show-errors
+          else
+            echo '{}' > .r2-old.json
+          fi
+
+      - name: 生成经文并与上次比对
+        run: node scripts/texts.mjs stage .r2-old.json
+
+      - name: 上传有改动的
+        run: |
+          if [ -d .r2/stage ] && [ -n "$(ls -A .r2/stage)" ]; then
+            aws s3 cp .r2/stage "s3://$BUCKET/" --recursive --endpoint-url "$R2" \
+              --content-type "application/json; charset=utf-8" --only-show-errors
+          fi
+
+      - name: 删除已删掉的经文
+        run: |
+          while IFS= read -r k; do
+            [ -n "$k" ] && aws s3 rm "s3://$BUCKET/$k" --endpoint-url "$R2" --only-show-errors
+          done < .r2/deleted.txt
+
+      - name: 记下本次清单
+        run: |
+          aws s3 cp .r2/_manifest.json "s3://$BUCKET/_manifest.json" --endpoint-url "$R2" \
+            --content-type "application/json; charset=utf-8" --only-show-errors

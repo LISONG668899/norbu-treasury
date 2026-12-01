@@ -19,6 +19,7 @@
 // ============================================================
 
 import { extractParagraphs, decodeHtml as decode } from './translate.js'
+import { getText } from './_r2.js'
 
 const MITRA_URL = 'https://dharmamitra.org/api-search/cat-translate/v1/translate'
 const MITRA_TIMEOUT_MS = 95000   // 对方说明长文可能要 60 秒；对方网关 100 秒截断
@@ -120,12 +121,20 @@ export async function onRequestPost({ request, env }) {
   }
 
   // 核对：所选文字必须出自这一页的经文
-  const pageRes = await env.ASSETS.fetch(new Request(new URL(p, request.url).toString()))
-  if (!pageRes.ok) return json({ ok: false, error: 'not-found' }, 404)
-  const html = await pageRes.text()
-  // 经文区（.rz-text）全部文字，含篇名；取不到时退回按段落取
-  const block = html.match(/<div class="rz-text"[^>]*>([\s\S]*?)<\/div>/)
-  const pageText = squash(block ? decode(block[1]) : extractParagraphs(html).join(''))
+  let pageText = ''
+  if (p.startsWith('/t/')) {
+    // 存放在 R2 的经文（网址 /t/…）
+    const doc = await getText(env, p.slice(3).replace(/(\.html)?\/?$/, ''))
+    if (!doc) return json({ ok: false, error: 'not-found' }, 404)
+    pageText = squash(decode(doc.title + doc.html.replace(/<[^>]+>/g, '')))
+  } else {
+    const pageRes = await env.ASSETS.fetch(new Request(new URL(p, request.url).toString()))
+    if (!pageRes.ok) return json({ ok: false, error: 'not-found' }, 404)
+    const html = await pageRes.text()
+    // 经文区（.rz-text）全部文字，含篇名；取不到时退回按段落取
+    const block = html.match(/<div class="rz-text"[^>]*>([\s\S]*?)<\/div>/)
+    pageText = squash(block ? decode(block[1]) : extractParagraphs(html).join(''))
+  }
   if (!pageText.includes(squash(text))) return json({ ok: false, error: 'not-on-page' }, 403)
 
   // 译过的直接返回

@@ -10,6 +10,7 @@
 // 目录的译名写在藏文页 frontmatter：页面标题用 title_i18n，目录条目用每项的 i18n。
 // ============================================================
 import { computed, ref } from 'vue'
+import { isTextPath } from './textmode'
 import { useData, useRoute } from 'vitepress'
 
 export const LANGS = [
@@ -43,6 +44,8 @@ export function localeOf(path: string): Lang | null {
 }
 /** 去掉语言前缀，得到对应的藏文网址 */
 export function rootPathOf(path: string): string {
+  // R2 经文网址统一不带 .html（站内点进来时 VitePress 会自动加上）
+  if (isTextPath(path)) return path.replace(/\.html$/, '')
   const l = localeOf(path)
   if (!l) return path
   const pre = LANGS.find((x) => x.code === l)!.prefix
@@ -78,6 +81,9 @@ const UI: Record<string, Record<Lang, string>> = {
   noResult:    { bo: 'འཚོལ་འབྲས་མ་རྙེད།', zh: '没有找到', zht: '沒有找到', en: 'No results' },
   clear:       { bo: 'གསལ་བ།', zh: '清除', zht: '清除', en: 'Clear' },
   empty:       { bo: 'ཡིག་ཆ་རྗེས་སུ་འགོད་རྒྱུ།', zh: '内容即将上线', zht: '內容即將上線', en: 'Coming soon' },
+  loading:     { bo: 'ཁ་ཕྱེ་བཞིན་པ། …', zh: '正在打开…', zht: '正在打開…', en: 'Opening…' },
+  textMissing: { bo: 'ཡིག་ཆ་འདི་རྙེད་མ་སོང་།', zh: '没有找到这篇文章', zht: '沒有找到這篇文章', en: 'This text was not found' },
+  textError:   { bo: 'ཁ་ཕྱེ་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་རོགས།', zh: '打开失败，请稍后再试', zht: '打開失敗，請稍後再試', en: 'Could not open. Please try again later.' },
   save:        { bo: 'ཉར་ཚགས་སུ་འཇུག', zh: '收藏', zht: '收藏', en: 'Save' },
   unsave:      { bo: 'ཉར་ཚགས་ལས་ཕྱིར་འདོན།', zh: '取消收藏', zht: '取消收藏', en: 'Remove' },
   savedTitle:  { bo: 'ཉར་ཚགས་བྱས་པའི་དཔེ་ཆ།', zh: '我的收藏', zht: '我的收藏', en: 'My saved texts' },
@@ -143,7 +149,7 @@ export function useI18n() {
   const lang = computed<Lang>(() => {
     const l = localeOf(route.path)
     if (l) return l
-    return frontmatter.value.text === true ? pref.value : 'bo'
+    return frontmatter.value.text === true || isTextPath(route.path) ? pref.value : 'bo'
   })
   const t = (key: string) => {
     const e = UI[key]
