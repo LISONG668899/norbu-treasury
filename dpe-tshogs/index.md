@@ -6,6 +6,9 @@ title: དཔེ་ཚོགས་ཕྱོགས་བསྒྲིགས་ས�
 catalog:
   style: grid
   slots: 8
+  items:
+    - title: འབྲུག་ལུགས་ཆོས་མཛོད་ཆེན་མོ།
+      link: /dpe-tshogs/druk-chos-mdzod/
 # 原来的经龛（函号）清单先保留在这里，内容确定后再挪到下一层
 shrines:
   items:

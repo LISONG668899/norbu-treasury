@@ -86,7 +86,7 @@ const placed = computed(() => {
   return v.map((it, i) => ({ it, col: cols[i] }))
 })
 
-// 内容未定时先画空框：catalog.slots = 框的个数（style: list 单列，grid 两列），框里不写字
+// 内容未定时先画空框：catalog.slots = 框的总数（已有条目算在内；style: list 单列，grid 两列），框里不写字
 const slots = computed(() => Number(cat.value.slots) || 0)
 const ownTexts = computed(() => (cat.value.texts ? String(cat.value.texts) : ''))
 const listItems = computed(() => {
@@ -138,13 +138,9 @@ const showShrines = computed(() => style.value === 'shrine' && volumes.value.len
       </a>
     </div>
 
-    <div v-else-if="slots" :class="style === 'grid' ? 'pk-grid' : 'pk-list'">
-      <span v-for="i in slots" :key="i" class="pk-item is-slot" aria-hidden="true"></span>
-    </div>
-
     <p v-else-if="waiting" class="pk-empty">{{ t('loading') }}</p>
 
-    <p v-else-if="!listItems.length" class="pk-empty">{{ t('empty') }}</p>
+    <p v-else-if="!listItems.length && !slots" class="pk-empty">{{ t('empty') }}</p>
 
     <div v-else :class="style === 'grid' ? 'pk-grid' : 'pk-list'">
       <component
@@ -157,6 +153,8 @@ const showShrines = computed(() => style.value === 'shrine' && volumes.value.len
       >
         <span class="pk-item-name" :class="{ 'is-bo': /[\u0F00-\u0FFF]/.test(name(it.title, it.i18n)) }">{{ name(it.title, it.i18n) }}</span>
       </component>
+      <!-- 内容未定的位置先画空框：catalog.slots = 框的总数（已有的条目算在内），框里不写字 -->
+      <span v-for="i in Math.max(0, slots - listItems.length)" :key="'s' + i" class="pk-item is-slot" aria-hidden="true"></span>
     </div>
   </div>
 </template>
