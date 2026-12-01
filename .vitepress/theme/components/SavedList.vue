@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 收藏页：上面是收藏的经典（可“继续阅读”），下面是收藏的译文（选段机器翻译的结果）
+// 收藏页：上面是收藏的经典（可“继续阅读”），下面是收藏的译文（选段AI 翻译的结果）
 // 右上角“导出全部”：把收藏的经典清单和译文（藏文原文 + 译文）导出为 PDF / Word / TXT
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'

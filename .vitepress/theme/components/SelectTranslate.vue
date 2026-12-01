@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// 选段机器翻译：在经文里选中任意文字（电脑用鼠标拖选，手机长按后拖动），
-// 选区下方出现“机器翻译”小按钮 → 点一下，选区自动扩到前后完整的句子，下方弹出译文卡片 → 可“收藏译文”“复制”。
+// 选段 AI 翻译：在经文里选中任意文字（电脑用鼠标拖选，手机长按后拖动），
+// 选区上方出现“AI 翻译”小按钮 → 点一下，选区自动扩到前后完整的句子，下方弹出译文卡片 → 可“收藏译文”“复制”。
 // 收藏的译文存在本机浏览器，在“收藏”页里查看。
 // 后端：functions/api/translate-text.js（Dharmamitra / MITRA 引擎，免费、无需密钥）
 import { onBeforeUnmount, onMounted, ref, computed, watch } from 'vue'
@@ -91,11 +91,17 @@ function check() {
   const text = sel.toString().replace(/\s+/g, ' ').trim()
   if (text.length < 2 || !/[ༀ-࿿]/.test(text)) { btn.value = null; return }
   if (card.value && text === source.value) { btn.value = null; return }   // 正在显示的就是这一句（已扩成整句）
+  // 按钮放在选区上方：手机浏览器（如谷歌 Chrome）在选区下方弹出的工具条不会挡住它；
+  // 上方被固定的页眉挡住时，才改放到选区下方
   const rects = range.getClientRects()
-  const r = rects.length ? rects[rects.length - 1] : range.getBoundingClientRect()
+  const first = rects.length ? rects[0] : range.getBoundingClientRect()
+  const last = rects.length ? rects[rects.length - 1] : first
+  const head = (document.querySelector('.pk-sticky') as HTMLElement | null)?.getBoundingClientRect().bottom || 0
+  const above = first.top - 12 - 36 > head + 4
+  const r = above ? first : last
   const half = 90
   btn.value = {
-    top: r.bottom + window.scrollY + 12,
+    top: (above ? first.top - 12 - 36 : last.bottom + 12) + window.scrollY,
     left: Math.min(Math.max(r.left + r.width / 2 + window.scrollX, half + 8), window.innerWidth - half - 8)
   }
   picked = text
@@ -176,7 +182,7 @@ watch(() => route.path, () => { btn.value = null; close() })
 
 <template>
   <Teleport to="body">
-    <!-- 选区下方的“机器翻译”按钮；按下时不让选区消失 -->
+    <!-- 选区上方的“AI 翻译”按钮；按下时不让选区消失 -->
     <button
       v-if="btn"
       class="pk-mt-btn"

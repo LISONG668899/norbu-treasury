@@ -10,6 +10,7 @@ import TopNav from './TopNav.vue'
 import { data as pages } from '../catalog.data.mts'
 
 import SearchInline from './SearchInline.vue'
+import ReadSize from './ReadSize.vue'
 import { isTextPath, textTitle } from '../textmode'
 
 const { isDark, frontmatter, page } = useData()
@@ -136,12 +137,13 @@ function onLang(v: Lang) {
 
   <div v-if="isText" class="pk-textbar">
     <SelectTranslate :title="pageTitle" />
-    <button class="pk-save" :class="{ on: savedNow }" type="button" @click="onToggleSave">
+    <button class="pk-save" :class="{ on: savedNow }" type="button" :title="savedNow ? t('unsaveTip') : t('save')" @click="onToggleSave">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
         <path d="M6.25 3.25h11.5v17.5L12 16.5l-5.75 4.25Z" :fill="savedNow ? 'currentColor' : 'none'" />
       </svg>
       <span>{{ savedNow ? t('unsave') : t('save') }}</span>
     </button>
+    <ReadSize />
   </div>
 
 </template>
