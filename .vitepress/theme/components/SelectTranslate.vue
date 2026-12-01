@@ -3,7 +3,7 @@
 // 选区上方出现“AI 翻译”小按钮 → 点一下，选区自动扩到前后完整的句子，下方弹出译文卡片 → 可“收藏译文”“复制”。
 // 收藏的译文存在本机浏览器，在“收藏”页里查看。
 // 后端：functions/api/translate-text.js（Dharmamitra / MITRA 引擎，免费、无需密钥）
-import { onBeforeUnmount, onMounted, ref, computed, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, computed, watch, nextTick } from 'vue'
 import { useRoute } from 'vitepress'
 import { useI18n, rootPathOf } from '../i18n'
 import { isTrSaved, loadSavedTr, toggleTr, trId } from '../saved'
@@ -19,6 +19,17 @@ let picked = ''
 
 // 译文卡片
 const card = ref(false)
+// 译文窗口的顶边放在所选经文开头的那一行（屏幕坐标）；放不下时往上挪，不压住页眉和底部
+const cardTop = ref<number | null>(null)
+let anchorTop = 0
+function placeCard() {
+  const el = document.querySelector('.pk-mt-card') as HTMLElement | null
+  if (!el) return
+  const head = ((document.querySelector('.pk-sticky') as HTMLElement | null)?.getBoundingClientRect().bottom || 0) + 8
+  const bottomH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bottom-h')) || 0
+  const maxTop = window.innerHeight - bottomH - 8 - el.offsetHeight
+  cardTop.value = Math.max(head, Math.min(anchorTop, maxTop))
+}
 const source = ref('')
 const result = ref('')
 const status = ref<'idle' | 'busy' | 'ok' | 'err'>('idle')
@@ -120,6 +131,10 @@ async function run() {
     const sel = window.getSelection()
     sel?.removeAllRanges()
     sel?.addRange(full)
+    const rs = full.getClientRects()
+    anchorTop = (rs.length ? rs[0] : full.getBoundingClientRect()).top
+  } else {
+    anchorTop = window.innerHeight / 3
   }
   if (!text) return
   source.value = text
@@ -127,6 +142,7 @@ async function run() {
   copied.value = false
   cardLang.value = target.value
   card.value = true
+  nextTick(placeCard)
   if (text.length > 1500) { status.value = 'err'; errMsg.value = t('mtTooLong'); return }
   status.value = 'busy'
   try {
@@ -139,9 +155,11 @@ async function run() {
     if (r.ok && j.ok && text === source.value) {
       result.value = j.text
       status.value = 'ok'
+      nextTick(placeCard)
     } else if (text === source.value) {
       status.value = 'err'
       errMsg.value = j.error === 'too-long' ? t('mtTooLong') : t('trFail')
+      nextTick(placeCard)
     }
   } catch {
     if (text === source.value) { status.value = 'err'; errMsg.value = t('trFail') }
@@ -200,7 +218,7 @@ watch(() => route.path, () => { btn.value = null; close() })
     </button>
 
     <!-- 译文卡片 -->
-    <div v-if="card" class="pk-mt-card" role="dialog" :aria-label="t('mtBtn')">
+    <div v-if="card" class="pk-mt-card" role="dialog" :aria-label="t('mtBtn')" :style="cardTop !== null ? { top: cardTop + 'px', bottom: 'auto' } : undefined">
       <div class="pk-mt-head">
         <span class="pk-mt-label">{{ t('mtBtn') }}</span>
         <button class="pk-mt-x" type="button" :aria-label="t('clear')" @click="close">

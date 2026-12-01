@@ -646,11 +646,12 @@ html[lang="en"] .pk-item-name { letter-spacing: .01em; }
 .pk-shrine {
   position: relative;
   display: block;
+  container-type: inline-size;   /* 字母大小按经龛自身宽度算（苹果设备上不再偏出框外） */
   color: var(--pk-shrine) !important;
   text-decoration: none !important;
   transition: transform .15s;
 }
-.pk-shrine svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pk-shrine svg { display: block; width: 100%; height: auto; aspect-ratio: 980 / 718; overflow: visible; }   /* 写明宽高比：iPhone/iPad 的 Safari 才不会把高度算错 */
 .pk-shrine-letter {
   position: absolute;
   left: 0; right: 0;
@@ -661,7 +662,8 @@ html[lang="en"] .pk-item-name { letter-spacing: .01em; }
   justify-content: center;
   font-family: var(--font-bo);
   font-size: clamp(18px, 4.3vw, 30px);
-  line-height: 1.3;
+  font-size: min(21cqw, 32px);
+  line-height: 1;
   color: var(--pk-shrine-letter);
 }
 @media (hover: hover) and (pointer: fine) { a.pk-shrine:hover { transform: translateY(-2px); } }
@@ -815,7 +817,7 @@ html[lang="en"] .pk-item-name { letter-spacing: .01em; }
   border: 0;
   text-align: center !important;
   font-family: var(--font-bo);
-  font-size: var(--bo-title);
+  font-size: calc(var(--bo-title) - 4px);   /* 经文标题：2026-12-01 缩小两号 */
   font-weight: 400;
   line-height: 1.7;
 }
