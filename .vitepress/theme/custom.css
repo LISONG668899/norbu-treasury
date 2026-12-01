@@ -612,6 +612,8 @@ html[lang="en"] .pk-title-main:not(.is-bo) { letter-spacing: .01em; }
 .pk-catalog.is-list.is-home .pk-list { max-width: var(--list-w); margin: 0 auto; }
 .pk-catalog.is-home { margin-top: var(--s4); }
 .pk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+/* 两列豆腐块：最后剩单独一个时，放在正中（宽度仍是半列） */
+.pk-grid > .pk-item:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - var(--s2)) / 2); }
 .pk-item {
   box-sizing: border-box;
   min-height: 64px;
