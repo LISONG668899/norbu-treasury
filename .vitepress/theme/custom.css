@@ -1032,3 +1032,7 @@ a.pk-dict-zh { border-bottom: 1px dotted var(--pk-ink-3); }
 .pk-dict-credit { margin: var(--s6) 0 var(--s3); padding-top: var(--s2); border-top: 1px solid var(--pk-border); color: var(--pk-ink-3); font-size: 12.5px; line-height: 1.9; }
 .pk-dict-credit a { color: var(--pk-gold-ink); }
 html.dark .pk-dict-ex b { color: #e0a7a7; background: rgba(224, 167, 167, .10); }
+.pk-dict-more {
+  display: block; margin: 0 auto var(--s2); padding: 0 var(--s3); height: 40px; border: 1px solid transparent; border-radius: var(--r-card);
+  background: var(--pk-ctl); color: var(--pk-ink); box-shadow: var(--pk-soft); font-family: var(--font-ui); font-size: 15px; cursor: pointer;
+}
