@@ -17,7 +17,7 @@ export interface PageInfo {
 declare const data: Record<string, PageInfo>
 export { data }
 
-export default createContentLoader('**/*.md', {
+export default createContentLoader(['**/*.md', '!texts/**'], {
   transform(raw) {
     const out: Record<string, PageInfo> = {}
     for (const p of raw) {

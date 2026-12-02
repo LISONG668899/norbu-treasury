@@ -9,6 +9,8 @@ catalog:
   items:
     - title: འབྲུག་ལུགས་ཆོས་མཛོད་ཆེན་མོ།
       link: /dpe-tshogs/druk-chos-mdzod/
+    - title: གདམས་ངག་མཛོད།
+      link: /dpe-tshogs/gdams-ngag-mdzod/
 # 原来的经龛（函号）清单先保留在这里，内容确定后再挪到下一层
 shrines:
   items:
