@@ -36,6 +36,8 @@ catalog:
       link: /bstan-gyur/gso-rig/
     - title: སྣ་ཚོགས།
       link: /bstan-gyur/sna-tshogs/
+    - title: དཀར་ཆག
+      link: /bstan-gyur/dkar-chag/
 ---
 
 <Catalog />

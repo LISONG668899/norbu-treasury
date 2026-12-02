@@ -82,8 +82,10 @@ export const CANON = [
       'བསྟོད་ཚོགས།': 'bstod-tshogs', 'རྒྱུད་འགྲེལ།': 'rgyud-grel', 'ཤེར་ཕྱིན།': 'sher-phyin', 'དབུ་མ།': 'dbu-ma',
       'མདོ་སྡེ།': 'mdo-grel', 'སེམས་ཙམ།': 'sems-tsam', 'མངོན་པ།': 'mngon-pa', 'འདུལ་བ།': 'dul-ba',
       'སྐྱེས་རབས།': 'skyes-rabs', 'འཁྲི་ཤིང།': 'khri-shing', 'སྤྲིང་ཡིག': 'spring-yig', 'ཚད་མ།': 'tshad-ma',
-      'སྒྲ་མདོ།': 'sgra-mdo', 'གསོ་རིག': 'gso-rig', 'སྣ་ཚོགས།': 'sna-tshogs'
-    }
+      'སྒྲ་མདོ།': 'sgra-mdo', 'གསོ་རིག': 'gso-rig', 'སྣ་ཚོགས།': 'sna-tshogs', 'དཀར་ཆག': 'dkar-chag'
+    },
+    // 藏汉佛教精华的数据里没有的函：经文放在 texts/ 下（scripts/import_esukhia_vol.py 从 Esukhia 全文转来）
+    extraVols: [['213', 'དཀར་ཆག', '']]
   }
 ]
 
@@ -207,7 +209,7 @@ if (cmd === 'build') {
   if (!dir) { console.error('请设置 CANON_DIR'); process.exit(1) }
   const page = (title, comment, catalog) => `---\nlayout: page\ntitle: ${title}\n# ${comment}\nsearch: false\ncatalog:\n${catalog}---\n\n<Catalog />\n`
   for (const c of CANON) {
-    const vols = JSON.parse(fs.readFileSync(path.join(dir, c.coll, 'vols.json'), 'utf8'))
+    const vols = JSON.parse(fs.readFileSync(path.join(dir, c.coll, 'vols.json'), 'utf8')).concat(c.extraVols || [])
     const root = path.join(ROOT, c.prefix)
     for (const name of fs.readdirSync(root)) {
       if (fs.statSync(path.join(root, name)).isDirectory()) fs.rmSync(path.join(root, name), { recursive: true })
