@@ -99,20 +99,38 @@ function* canonItems(dir) {
     const base = path.join(dir, c.coll)
     if (!fs.existsSync(path.join(base, 'catalog.json'))) continue
     const catalog = JSON.parse(fs.readFileSync(path.join(base, 'catalog.json'), 'utf8'))
-    const vols = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(base, 'vols.json'), 'utf8')).map(([n, sec]) => [n, sec]))
+    const volList = JSON.parse(fs.readFileSync(path.join(base, 'vols.json'), 'utf8'))
+    const vols = Object.fromEntries(volList.map(([n, sec]) => [n, sec]))
+    const letter = Object.fromEntries(volList.map(([n, , l]) => [n, l || '']))
+    const pad = (n) => String(n).padStart(3, '0')
     for (let i = 0; i < catalog.length; i++) {
       const e = catalog[i]
+      // 原数据按固定页数切块，块尾常跨进下一函（下一函的扉页“…བཞུགས་སོ”和开头几页仍记在上一函名下）。
+      // 这里逐页看页码前的函字母：字母变成下一函的字母，就归到下一函；各函扉页（1a）一律略去。
+      // 2026-12-02 已与 Esukhia 德格甘珠尔（按 Toh 标记的全文）逐页核对：此法与之完全一致。
       const byVol = new Map()
-      e.parts.forEach(([vol], k) => { if (!byVol.has(vol)) byVol.set(vol, []); byVol.get(vol).push(k + 1) })
-      for (const [vol, parts] of byVol) {
+      let cur = null
+      e.parts.forEach(([vol], k) => {
+        if (cur === null || Number(vol) > Number(cur)) cur = vol
+        const d = JSON.parse(fs.readFileSync(path.join(base, e.t, `${k + 1}.json`), 'utf8'))
+        for (const [label, text] of d.paras) {
+          const m = /^(?:(\S+) )?(\d+[ab])$/.exec(label)
+          const lt = m ? m[1] || '' : null
+          if (lt !== null && lt !== letter[cur]) {
+            const nx = pad(Number(cur) + 1)
+            if (letter[nx] === lt) cur = nx
+          }
+          if (m && m[2] === '1a') continue
+          if (!byVol.has(cur)) byVol.set(cur, [])
+          byVol.get(cur).push([label, text])
+        }
+      })
+      for (const [vol, paras] of byVol) {
         const sec = c.secs[vols[vol] || e.sec]
         if (!sec) throw new Error(`未知部类：${vols[vol] || e.sec}（${c.coll} ${e.t}）`)
         const out = [`<h1 class="rz-t-title">${escHtml(withShad(e.title))}</h1>`]
-        for (const p of parts) {
-          const d = JSON.parse(fs.readFileSync(path.join(base, e.t, `${p}.json`), 'utf8'))
-          for (const [label, text] of d.paras) {
-            out.push(`<div class="rz-folio">${escHtml(label)}</div>`, `<p class="bo">${escHtml(text)}</p>`)
-          }
+        for (const [label, text] of paras) {
+          out.push(`<div class="rz-folio">${escHtml(label)}</div>`, `<p class="bo">${escHtml(text)}</p>`)
         }
         yield { key: `${c.prefix}/${sec}/${vol}/${e.t}`, title: withShad(e.title), order: i, html: out.join('\n') }
       }
