@@ -6,12 +6,12 @@
 用法：python3 scripts/dict.py <解压后的目录> <输出目录> [样本目录]
 
 输出（上传到 R2 存储桶 lotustrove-texts 的 dict/tib-chn/ 下）：
-  e/<n>.json   词条分片 { 规范化词形: {"w": 词头, "h": 释文HTML} 或 "=规范化词头"（别名，如威利转写）}
+  e/<n>.json   词条分片 { 藏文词头(去掉末尾 tsheg): 词条（见 parse()）, 别名（威利、带 tsheg 等）: "=藏文词头" }
   p/<n>.json   前缀分片 { 首音节: [以它开头的词头, …] }，用于“相关词条”
   meta.json    { shards, pshards, count, source }
 分片号 = FNV-1a 32 位（UTF-8 字节）对分片数取余；functions/api/dict.js 用同样的算法。
 """
-import gzip, json, os, re, struct, sys, glob, unicodedata
+import gzip, html, json, os, re, struct, sys, glob, unicodedata
 
 SHARDS = 4096
 PSHARDS = 1024
@@ -30,7 +30,7 @@ def norm(s: str) -> str:
     s = unicodedata.normalize('NFC', s).strip()
     s = re.sub(r'[\s་༌།༎༔]+$', '', s)   # 去掉末尾的 tsheg、shad、空格
     s = re.sub(r'\s+', ' ', s)
-    return s.lower()
+    return s
 
 
 def first_syllable(s: str) -> str:
@@ -90,6 +90,58 @@ def decode_def(raw: bytes, seq: str) -> str:
     return '\n'.join(parts)
 
 
+HL = re.compile(r'<b style="color:#a3000b">')
+R_HEAD = re.compile(r'<div class="mitra-pair"><div style="font-size:1\.3em"><b>(.*?)</b> &nbsp; (.*?)</div>')
+R_STAT = re.compile(r'<div style="color:#666;margin:\.2em 0 \.6em">(.*?)</div>')
+R_REND = re.compile(r'<li><b>(.*?)</b> <span style="color:#666">\(([\d,]+) · ([\d.]+)%\)</span></li>')
+R_GRP = re.compile(r'<div style="margin:\.5em 0 \.2em">\d+\. <b>(.*?)</b></div>')
+EX_SPLIT = '<div style="margin:.3em 0 .5em 1.1em;padding-left:.5em;border-left:2px solid #bbb">'
+R_EX = re.compile(r'<div><span style="color:#666">Tibetan:</span> (.*?)</div>'
+                  r'<div style="color:#666;font-size:\.9em;margin-left:1\.2em">(.*?)</div>'
+                  r'<div><span style="color:#666">Chinese:</span> (.*?)</div>'
+                  r'<div style="font-size:\.85em;color:#666">(.*?)</div>', re.S)
+R_LINK = re.compile(r'<a href="([^"]+)"><i>(.*?)</i></a>')
+
+
+def parse(h):
+    """把一条释文 HTML 拆成结构化数据；拆不了返回 None（那就原样保存 HTML）。
+    { w 藏文词头, y 威利, n [出现次数, 经数, 译法数], r [[汉译, 次数, 百分比]…],
+      x [[汉译, [[藏文句, 威利句, 汉文句, [[藏文出处链接, 题名], [汉文出处链接, 题名]]] …]] …] }"""
+    m = R_HEAD.match(h)
+    st = R_STAT.search(h)
+    if not m or not st:
+        return None
+    nums = [int(x.replace(',', '')) for x in re.findall(r'\d[\d,]*', st.group(1))]
+    ol = re.search(r'<ol[^>]*>(.*?)</ol>', h, re.S)
+    lis = re.findall(r'<li>.*?</li>', ol.group(1), re.S) if ol else []
+    rend = [[a, int(c.replace(',', '')), float(p)] for a, c, p in R_REND.findall(ol.group(1))] if ol else []
+    if len(rend) != len(lis):
+        return None
+    x = []
+    k = h.find('<div><b>Examples</b></div>')
+    if k >= 0:
+        body = h[k:]
+        heads = list(R_GRP.finditer(body))
+        for gi, g in enumerate(heads):
+            chunk = body[g.end(): heads[gi + 1].start() if gi + 1 < len(heads) else len(body)]
+            parts = chunk.split(EX_SPLIT)[1:]
+            exs = []
+            for part in parts:
+                e = R_EX.search(part)
+                if not e:
+                    return None
+                bo, wy, zh, links = (HL.sub('<b>', t) for t in e.groups())
+                exs.append([bo, wy, zh, [list(l) for l in R_LINK.findall(links)]])
+            x.append([g.group(1), exs])
+        if not heads:
+            return None
+    return {'w': m.group(1), 'y': html.unescape(m.group(2)), 'n': nums, 'r': rend, 'x': x}
+
+
+def is_tib(s):
+    return any('\u0F00' <= c <= '\u0FFF' for c in s)
+
+
 def main():
     src, out = sys.argv[1], sys.argv[2]
     sample = sys.argv[3] if len(sys.argv) > 3 else None
@@ -105,29 +157,51 @@ def main():
     blob = gzip.open(dictp).read() if dictp.endswith('.dz') else open(dictp, 'rb').read()
     print(f'ifo={info} entries={len(entries)} syn={len(syns)} dict={len(blob)}')
 
+    # 每条词头（威利）对应的藏文写法：取同义词表里第一个藏文形式
+    tib_of = {}
+    for w, i in syns:
+        if is_tib(w) and i not in tib_of:
+            tib_of[i] = w
+
     shards = [dict() for _ in range(SHARDS)]
     pref = [dict() for _ in range(PSHARDS)]
-    heads = []
-    for w, off, size in entries:
+    keys = [None] * len(entries)
+    raw_n = 0
+    samples = {}
+    for i, (wy, off, size) in enumerate(entries):
         h = decode_def(blob[off:off + size], seq)
-        k = norm(w)
-        heads.append(k)
-        cur = shards[fnv(k) % SHARDS].get(k)
-        if isinstance(cur, dict):          # 同一词头出现两次：合并释文
-            cur['h'] += '\n' + h
-        else:
-            shards[fnv(k) % SHARDS][k] = {'w': w, 'h': h}
+        d = parse(h)
+        if d is None:
+            raw_n += 1
+            tib = tib_of.get(i) or wy
+            d = {'w': norm(tib), 'y': wy, 'h': h}
+        k = norm(d['w'])
+        keys[i] = k
+        sh = shards[fnv(k) % SHARDS]
+        old = sh.get(k)
+        if isinstance(old, dict):       # 两个威利写法对应同一藏文：保留出现次数多的
+            if (d.get('n') or [0])[0] <= (old.get('n') or [0])[0]:
+                keys[i] = k
+                continue
+        sh[k] = d
+        if wy in ('sems can', "byang chub sems dpa'", 'stong pa nyid', 'ye shes', 'rig pa', 'chos nyid') or i in (0, 5000):
+            samples[wy] = (h, d)
         fs = first_syllable(k)
         if fs and fs != k:
-            pref[fnv(fs) % PSHARDS].setdefault(fs, []).append(w)
+            pref[fnv(fs) % PSHARDS].setdefault(fs, []).append((-(d.get('n') or [0])[0], len(k), d['w']))
     aliases = 0
-    for w, i in syns:
-        a, k = norm(w), heads[i]
+
+    def alias(a, k):
+        nonlocal aliases
         if a and a != k:
             sh = shards[fnv(a) % SHARDS]
             if a not in sh:
                 sh[a] = '=' + k
                 aliases += 1
+    for i, (wy, _, _) in enumerate(entries):
+        alias(wy.strip(), keys[i])
+    for w, i in syns:
+        alias(norm(w) if is_tib(w) else w.strip(), keys[i])
 
     os.makedirs(os.path.join(out, 'e'), exist_ok=True)
     os.makedirs(os.path.join(out, 'p'), exist_ok=True)
@@ -137,13 +211,13 @@ def main():
         with open(os.path.join(out, 'e', f'{n}.json'), 'w', encoding='utf-8') as f:
             json.dump(sh, f, ensure_ascii=False, separators=(',', ':'))
     for n, sh in enumerate(pref):
-        for fs in sh:
-            sh[fs] = sorted(set(sh[fs]), key=lambda x: (len(x), x))[:PREFIX_CAP]
         if not sh:
             continue
+        for fs in sh:
+            sh[fs] = [w for _, _, w in sorted(set(sh[fs]))[:PREFIX_CAP]]
         with open(os.path.join(out, 'p', f'{n}.json'), 'w', encoding='utf-8') as f:
             json.dump(sh, f, ensure_ascii=False, separators=(',', ':'))
-    meta = {'shards': SHARDS, 'pshards': PSHARDS, 'count': len(entries), 'aliases': aliases,
+    meta = {'shards': SHARDS, 'pshards': PSHARDS, 'count': len(entries), 'aliases': aliases, 'raw': raw_n,
             'source': info.get('bookname', ''), 'date': info.get('date', '')}
     with open(os.path.join(out, 'meta.json'), 'w', encoding='utf-8') as f:
         json.dump(meta, f, ensure_ascii=False)
@@ -153,17 +227,13 @@ def main():
         os.makedirs(sample, exist_ok=True)
         with open(os.path.join(sample, 'info.txt'), 'w', encoding='utf-8') as f:
             f.write(json.dumps(info, ensure_ascii=False, indent=1) + '\n')
-            f.write(f'entries={len(entries)} syn={len(syns)} aliases={aliases}\n')
-            f.write('syn sample:\n' + '\n'.join(f'{w}\t{entries[i][0]}' for w, i in syns[:60]) + '\n')
-            f.write('files:\n' + '\n'.join(sorted(glob.glob(os.path.join(src, '**', '*'), recursive=True))) + '\n')
-        picks = [0, 1, 2, 50, 500, 5000, 50000] + [i for i, (w, _, _) in enumerate(entries)
-                                                   if norm(w) in ('སེམས་ཅན', 'བྱང་ཆུབ་སེམས་དཔའ', 'སྟོང་པ་ཉིད', 'ཡེ་ཤེས', 'རིག་པ')]
+            f.write(json.dumps(meta, ensure_ascii=False) + '\n')
+            f.write('syn sample:\n' + '\n'.join(f'{w}\t{entries[i][0]}' for w, i in syns[:40]) + '\n')
         with open(os.path.join(sample, 'entries.html'), 'w', encoding='utf-8') as f:
-            for i in picks:
-                if i < len(entries):
-                    w, off, size = entries[i]
-                    f.write(f'<!-- ===== {i} {w} ({size} bytes) ===== -->\n')
-                    f.write(decode_def(blob[off:off + size], seq) + '\n\n')
+            for wy, (h, d) in samples.items():
+                f.write(f'<!-- ===== {wy} ({len(h)} bytes) ===== -->\n{h}\n\n')
+        with open(os.path.join(sample, 'parsed.json'), 'w', encoding='utf-8') as f:
+            json.dump({wy: d for wy, (h, d) in samples.items()}, f, ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':
