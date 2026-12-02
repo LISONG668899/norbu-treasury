@@ -1,0 +1,60 @@
+# 藏→汉对照词典（Dharmamitra，CC BY-SA 4.0）上传到 Cloudflare R2（存储桶 lotustrove-texts，dict/tib-chn/ 下）
+# 词典有新版本时：改下面的 DICT_DATE，推送即可；或在 GitHub → Actions → 本流程 → Run workflow 手动运行。
+# 用的密钥与“上传经文到 R2”相同：R2_ACCESS_KEY_ID、R2_SECRET_ACCESS_KEY、CLOUDFLARE_ACCOUNT_ID
+name: 上传藏汉词典到 R2
+
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/dict.py', '.github/workflows/dict.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: dict-r2
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      DICT_DATE: 2026-09-26
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: lotustrove-texts
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载词典并核对校验值
+        run: |
+          mkdir -p _dl && cd _dl
+          base=https://dharmamitra.org/pub/dictionaries
+          zip=mitra-stardict-tib-chn-$DICT_DATE.zip
+          curl -fsSL --retry 3 -o "$zip" "$base/$zip"
+          curl -fsSL --retry 3 -o sums.txt "$base/SHA256SUMS-pairwise-$DICT_DATE.txt"
+          grep -F "$zip" sums.txt | awk -v z="$zip" '{print $1"  "z}' | sha256sum -c -
+          unzip -q "$zip" -d src
+          find src -type f -exec ls -l {} \;
+
+      - name: 转换成分片
+        run: python3 scripts/dict.py _dl/src _out _sample
+
+      - name: 上传到 R2
+        run: |
+          aws configure set default.s3.max_concurrent_requests 32
+          aws s3 sync _out "s3://$BUCKET/dict/tib-chn/" --delete --endpoint-url "$R2" \
+            --content-type "application/json; charset=utf-8" --only-show-errors
+
+      - name: 样本推到 dict-sample 分支（只供查看条目格式）
+        run: |
+          cd _sample
+          git init -q -b dict-sample
+          git add -A
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -qm "词典样本 $DICT_DATE"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dict-sample
