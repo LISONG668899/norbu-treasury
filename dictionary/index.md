@@ -7,5 +7,5 @@ title_i18n: { zh: 词典, zht: 詞典, en: "Dictionary" }
 search: false
 ---
 
-<!-- 词典内容以后写在这里；现在先显示“内容即将上线”（随语言切换） -->
-<Catalog />
+<!-- 藏→汉对照词典（Dharmamitra，CC BY-SA 4.0），数据在 R2，见 scripts/dict.py、functions/api/dict.js -->
+<DictSearch />

@@ -103,6 +103,11 @@ R_EX = re.compile(r'<div><span style="color:#666">Tibetan:</span> (.*?)</div>'
 R_LINK = re.compile(r'<a href="([^"]+)"><i>(.*?)</i></a>')
 
 
+def clean(t):
+    """只留 <b>…</b>，其余标签一律去掉（页面用 v-html 显示）"""
+    return re.sub(r'<(?!/?b>)[^>]*>', '', t)
+
+
 def parse(h):
     """把一条释文 HTML 拆成结构化数据；拆不了返回 None（那就原样保存 HTML）。
     { w 藏文词头, y 威利, n [出现次数, 经数, 译法数], r [[汉译, 次数, 百分比]…],
@@ -114,7 +119,7 @@ def parse(h):
     nums = [int(x.replace(',', '')) for x in re.findall(r'\d[\d,]*', st.group(1))]
     ol = re.search(r'<ol[^>]*>(.*?)</ol>', h, re.S)
     lis = re.findall(r'<li>.*?</li>', ol.group(1), re.S) if ol else []
-    rend = [[a, int(c.replace(',', '')), float(p)] for a, c, p in R_REND.findall(ol.group(1))] if ol else []
+    rend = [[html.unescape(a), int(c.replace(',', '')), float(p)] for a, c, p in R_REND.findall(ol.group(1))] if ol else []
     if len(rend) != len(lis):
         return None
     x = []
@@ -130,12 +135,12 @@ def parse(h):
                 e = R_EX.search(part)
                 if not e:
                     return None
-                bo, wy, zh, links = (HL.sub('<b>', t) for t in e.groups())
-                exs.append([bo, wy, zh, [list(l) for l in R_LINK.findall(links)]])
-            x.append([g.group(1), exs])
+                bo, wy, zh = (clean(HL.sub('<b>', t)) for t in e.groups()[:3])
+                exs.append([bo, wy, zh, [[u, clean(n)] for u, n in R_LINK.findall(e.group(4)) if u.startswith('https://')]])
+            x.append([html.unescape(g.group(1)), exs])
         if not heads:
             return None
-    return {'w': m.group(1), 'y': html.unescape(m.group(2)), 'n': nums, 'r': rend, 'x': x}
+    return {'w': html.unescape(m.group(1)), 'y': html.unescape(m.group(2)), 'n': nums, 'r': rend, 'x': x}
 
 
 def is_tib(s):
@@ -174,7 +179,9 @@ def main():
         if d is None:
             raw_n += 1
             tib = tib_of.get(i) or wy
-            d = {'w': norm(tib), 'y': wy, 'h': h}
+            safe = re.sub(r'<(/?)(\w+)[^>]*>',
+                          lambda m: f'<{m.group(1)}{m.group(2).lower()}>' if m.group(2).lower() in ('b', 'i', 'br', 'div', 'ol', 'ul', 'li', 'span') else '', h)
+            d = {'w': norm(tib), 'y': wy, 'h': safe}
         k = norm(d['w'])
         keys[i] = k
         sh = shards[fnv(k) % SHARDS]

@@ -985,3 +985,50 @@ html[lang="en"] .pk-item-name { letter-spacing: .01em; }
   cursor: pointer;
 }
 @media print { .pk-back { display: none; } }
+
+/* ============ 词典页（藏→汉对照，DictSearch.vue） ============ */
+.pk-dict { max-width: var(--page-w); margin: 0 auto; padding: 0 var(--s3); box-sizing: border-box; color: var(--pk-ink); }
+.pk-dict-form { display: flex; gap: var(--s1); margin-bottom: var(--s2); }
+.pk-dict-form input {
+  flex: 1; min-width: 0; box-sizing: border-box; height: var(--ctrl-h); padding: 0 var(--s2);
+  border: 1px solid var(--pk-border); border-radius: 8px; background: var(--pk-search); color: var(--pk-search-ink);
+  font-family: var(--font-bo); font-size: 18px; box-shadow: inset 0 1px 3px rgba(35, 39, 40, .08);
+}
+.pk-dict-form input:focus { outline: none; border-color: var(--pk-gold-ink); }
+.pk-dict-form input::placeholder { color: var(--pk-search-ph); font-size: 15px; }
+.pk-dict-form button {
+  flex: none; min-width: 84px; height: var(--ctrl-h); padding: 0 var(--s2); border: 1px solid transparent; border-radius: var(--r-card);
+  background: var(--pk-ctl); color: var(--pk-ink); box-shadow: var(--pk-soft); font-family: var(--font-ui); font-size: var(--t-ui); cursor: pointer;
+}
+.pk-dict-hint, .pk-dict-note { color: var(--pk-ink-2); font-size: var(--t-body); line-height: 2; }
+.pk-dict-chip {
+  display: inline-block; margin: 0 6px 6px 0; padding: 0 10px; border-radius: 999px; background: var(--pk-ctl); box-shadow: var(--pk-soft);
+  color: var(--pk-ink); font-family: var(--font-bo); font-size: 16px; line-height: 2; text-decoration: none;
+}
+.pk-dict-chip:hover { background: var(--pk-hover); }
+.pk-dict-entry header { margin: var(--s2) 0; }
+.pk-dict-head { margin: 0; font-family: var(--font-bo); font-size: 30px; font-weight: 400; line-height: 1.7; border: 0; padding: 0; }
+.pk-dict-wy { color: var(--pk-ink-2); font-size: 15px; }
+.pk-dict-stats { margin-top: 4px; color: var(--pk-ink-3); font-size: 13px; }
+.pk-dict h3 { margin: var(--s3) 0 var(--s1); font-family: var(--font-ui); font-size: 15px; font-weight: 600; color: var(--pk-ink-2); letter-spacing: .04em; border: 0; padding: 0; }
+.pk-dict-rend { margin: 0; padding: 0 0 0 1.6em; columns: 2 220px; column-gap: var(--s3); }
+.pk-dict-rend li { break-inside: avoid; line-height: 1.9; }
+.pk-dict-zh { font-size: 17px; color: var(--pk-ink); text-decoration: none; }
+a.pk-dict-zh { border-bottom: 1px dotted var(--pk-ink-3); }
+.pk-dict-cnt { margin-left: 6px; color: var(--pk-ink-3); font-size: 12px; white-space: nowrap; }
+.pk-dict-grp { scroll-margin-top: 130px; margin-bottom: var(--s2); }
+.pk-dict-grp-h { margin: var(--s2) 0 var(--s1); font-size: 16px; }
+.pk-dict-ex { margin: 0 0 var(--s2) 4px; padding: 4px 0 4px 12px; border-left: 2px solid var(--pk-border); }
+.pk-dict-ex b { font-weight: 400; color: var(--pk-brand); background: rgba(139, 38, 53, .07); border-radius: 2px; }
+.pk-dict-bo { font-family: var(--font-bo); font-size: 19px; line-height: 1.95; }
+.pk-dict-exwy { margin: 2px 0 6px; color: var(--pk-ink-3); font-size: 12.5px; line-height: 1.6; }
+.pk-dict-exwy b { background: none; }
+.pk-dict-exzh { font-size: 16px; line-height: 1.85; }
+.pk-dict-src { margin-top: 4px; color: var(--pk-ink-3); font-size: 12.5px; line-height: 1.8; }
+.pk-dict-src a { color: var(--pk-gold-ink); text-decoration: none; font-style: italic; }
+.pk-dict-src a:hover { text-decoration: underline; }
+.pk-dict-raw { font-size: 16px; line-height: 1.9; }
+.pk-dict-rel { margin-top: 4px; }
+.pk-dict-credit { margin: var(--s6) 0 var(--s3); padding-top: var(--s2); border-top: 1px solid var(--pk-border); color: var(--pk-ink-3); font-size: 12.5px; line-height: 1.9; }
+.pk-dict-credit a { color: var(--pk-gold-ink); }
+html.dark .pk-dict-ex b { color: #e0a7a7; background: rgba(224, 167, 167, .10); }

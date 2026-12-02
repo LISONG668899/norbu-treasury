@@ -7,6 +7,7 @@ import { isTextPath } from './textmode'
 import SiteHeader from './components/SiteHeader.vue'
 import FootNav from './components/FootNav.vue'
 import Catalog from './components/Catalog.vue'
+import DictSearch from './components/DictSearch.vue'
 import SavedList from './components/SavedList.vue'
 import MessageForm from './components/MessageForm.vue'
 import MediaImage from './components/MediaImage.vue'
@@ -18,6 +19,7 @@ export default {
   enhanceApp({ app }) {
     // 页面里可直接使用这些组件
     app.component('Catalog', Catalog)
+    app.component('DictSearch', DictSearch)
     app.component('SavedList', SavedList)
     app.component('MessageForm', MessageForm)
     app.component('MediaImage', MediaImage)

@@ -1,4 +1,4 @@
-// GET /api/dict?q=<藏文或威利转写>  →  { q, w, h, related }  或  { q, related, missing: true }
+// GET /api/dict?q=<藏文或威利转写>  →  { q, w, y, n, r, x（或 h）, related }  或  { q, related, missing: true }
 // 词典数据在 R2：dict/tib-chn/e/<n>.json（词条分片）、p/<n>.json（首音节→相关词条），由 scripts/dict.py 生成。
 // 来源：Dharmamitra 藏→汉对照词典（Nehrdich & Keutzer，CC BY-SA 4.0）
 import { getJson, json } from './_r2.js'
@@ -50,5 +50,6 @@ export async function onRequestGet({ request, env }) {
   const rel = await related(env, hit ? hit.k : q)
   const cache = { 'cache-control': 'public, max-age=3600' }
   if (!hit) return json({ q: raw, missing: true, related: rel.slice(0, 120) }, 200, cache)
-  return json({ q: raw, w: hit.w, h: hit.h, related: rel.filter((x) => norm(x) !== hit.k).slice(0, 120) }, 200, cache)
+  const { k, ...entry } = hit
+  return json({ q: raw, ...entry, related: rel.filter((x) => norm(x) !== k).slice(0, 120) }, 200, cache)
 }
