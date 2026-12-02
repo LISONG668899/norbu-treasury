@@ -692,10 +692,10 @@ html[lang="en"] .pk-item-name { letter-spacing: .01em; }
 .pk-footer-icon { height: var(--vajra-h); width: auto; display: block; margin: 0 auto 6px; }
 .pk-footer-text { font-family: "PK Foot SC", var(--font-ui); font-size: 12px; line-height: 1.4; letter-spacing: .16em; color: var(--pk-ink-3); font-weight: 300; }
 /* 页脚网站名：简体、英文用思源黑体 Light（同一字族的拉丁字母），繁体用思源黑体繁体 Light，藏文用 Noto Serif Tibetan Light；均为只含这几个字的小字库 */
-.pk-footer-text.ft-zh  { font-family: "PK Foot SC", var(--font-ui); font-size: 15px; letter-spacing: .18em; }
-.pk-footer-text.ft-zht { font-family: "PK Foot TC", var(--font-ui); font-size: 15px; letter-spacing: .18em; }
-.pk-footer-text.ft-en  { font-family: "PK Foot SC", var(--font-ui); font-size: 13px; letter-spacing: .2em; }
-.pk-footer-text.ft-bo  { font-family: "PK Foot SC", "PK Foot BO", var(--font-bo); font-size: 16px; letter-spacing: .03em; line-height: 1.7; }
+.pk-footer-text.ft-zh  { font-family: "PK Foot SC", var(--font-ui); font-size: 13px; letter-spacing: .18em; }
+.pk-footer-text.ft-zht { font-family: "PK Foot TC", var(--font-ui); font-size: 13px; letter-spacing: .18em; }
+.pk-footer-text.ft-en  { font-family: "PK Foot SC", var(--font-ui); font-size: 11px; letter-spacing: .1em; }
+.pk-footer-text.ft-bo  { font-family: "PK Foot SC", "PK Foot BO", var(--font-bo); font-size: 14px; letter-spacing: .03em; line-height: 1.7; }
 .pk-footnav {
   box-sizing: border-box;
   max-width: var(--list-w);
