@@ -83,9 +83,8 @@ export const CANON = [
       'མདོ་སྡེ།': 'mdo-grel', 'སེམས་ཙམ།': 'sems-tsam', 'མངོན་པ།': 'mngon-pa', 'འདུལ་བ།': 'dul-ba',
       'སྐྱེས་རབས།': 'skyes-rabs', 'འཁྲི་ཤིང།': 'khri-shing', 'སྤྲིང་ཡིག': 'spring-yig', 'ཚད་མ།': 'tshad-ma',
       'སྒྲ་མདོ།': 'sgra-mdo', 'གསོ་རིག': 'gso-rig', 'སྣ་ཚོགས།': 'sna-tshogs', 'དཀར་ཆག': 'dkar-chag'
-    },
-    // 藏汉佛教精华的数据里没有的函：经文放在 texts/ 下（scripts/import_esukhia_vol.py 从 Esukhia 全文转来）
-    extraVols: [['213', 'དཀར་ཆག', '']]
+    }
+    // 第 213 函（目录）2026-12-02 已补进藏汉佛教精华的数据，这里直接取用
   }
 ]
 
@@ -108,7 +107,7 @@ function* canonItems(dir) {
     for (let i = 0; i < catalog.length; i++) {
       const e = catalog[i]
       // 原数据按固定页数切块，块尾常跨进下一函（下一函的扉页“…བཞུགས་སོ”和开头几页仍记在上一函名下）。
-      // 这里逐页看页码前的函字母：字母变成下一函的字母，就归到下一函；各函扉页（1a）一律略去。
+      // 这里逐页看页码前的函字母：字母变成下一函的字母，就归到下一函；各函扉页（1a，只有一行函名）略去。
       // 2026-12-02 已与 Esukhia 德格甘珠尔（按 Toh 标记的全文）逐页核对：此法与之完全一致。
       const byVol = new Map()
       let cur = null
@@ -122,7 +121,7 @@ function* canonItems(dir) {
             const nx = pad(Number(cur) + 1)
             if (letter[nx] === lt) cur = nx
           }
-          if (m && m[2] === '1a') continue
+          if (m && m[2] === '1a' && text.length < 200) continue   // 扉页只有一行函名（目录函的 1a 有正文，保留）
           if (!byVol.has(cur)) byVol.set(cur, [])
           byVol.get(cur).push([label, text])
         }
@@ -209,7 +208,7 @@ if (cmd === 'build') {
   if (!dir) { console.error('请设置 CANON_DIR'); process.exit(1) }
   const page = (title, comment, catalog) => `---\nlayout: page\ntitle: ${title}\n# ${comment}\nsearch: false\ncatalog:\n${catalog}---\n\n<Catalog />\n`
   for (const c of CANON) {
-    const vols = JSON.parse(fs.readFileSync(path.join(dir, c.coll, 'vols.json'), 'utf8')).concat(c.extraVols || [])
+    const vols = JSON.parse(fs.readFileSync(path.join(dir, c.coll, 'vols.json'), 'utf8')).concat(c.extraVols || [])  // extraVols：数据里缺的函（经文放 texts/ 下）
     const root = path.join(ROOT, c.prefix)
     for (const name of fs.readdirSync(root)) {
       if (fs.statSync(path.join(root, name)).isDirectory()) fs.rmSync(path.join(root, name), { recursive: true })
