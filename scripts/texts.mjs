@@ -128,7 +128,7 @@ function* sourceItems() {
     const { fm, body } = parse(fs.readFileSync(file, 'utf8'))
     const title = (fm.title || '').trim()
     if (!title) { errors.push(`缺少 title：${key}`); continue }
-    yield { key, title, order: Number(fm.order) || Infinity, html: toHtml(body) }
+    yield { key, title, order: fm.order !== undefined && fm.order !== '' && !isNaN(Number(fm.order)) ? Number(fm.order) : Infinity, html: toHtml(body) }
   }
   if (errors.length) {
     console.error(errors.join('\n'))

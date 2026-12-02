@@ -1,8 +1,8 @@
 ---
 layout: page
 title: གདམས་ངག་མཛོད།
-# 蒋贡康楚《教授藏》十八函（小房子）。经文取自 OpenPecha OCR 本（BDRC W20877，CC0），文字未校勘；
-# 每函按篇首“༄༅། །……བཞུགས་སོ”自动分篇（scripts/import_volume_collection.py）
+# 蒋贡康楚《教授藏》十八函（小房子）。经文取自 PKTC（Padma Karpo Translation Committee）人工录入的 TibetDoc 本，
+# 按原文件分篇、保留原书页码与小字注释（scripts/import_pktc.py）；每篇末注明录入出处。
 search: false
 catalog:
   style: shrine

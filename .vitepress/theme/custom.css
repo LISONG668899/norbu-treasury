@@ -1036,3 +1036,12 @@ html.dark .pk-dict-ex b { color: #e0a7a7; background: rgba(224, 167, 167, .10); 
   display: block; margin: 0 auto var(--s2); padding: 0 var(--s3); height: 40px; border: 1px solid transparent; border-radius: var(--r-card);
   background: var(--pk-ctl); color: var(--pk-ink); box-shadow: var(--pk-soft); font-family: var(--font-ui); font-size: 15px; cursor: pointer;
 }
+
+/* ---- PKTC 录入本（教授藏）：小字注释、原书页码、来源说明 ---- */
+.rz-text .yig-chung { font-size: .8em; color: var(--pk-ink-2); }
+.rz-text .rz-pg {
+  display: inline-block; margin: 0 .25em; padding: 0 .3em; vertical-align: .35em;
+  font-size: 11px; line-height: 1.4; color: var(--pk-ink-3); border: 1px solid var(--pk-border); border-radius: 4px;
+  user-select: none; -webkit-user-select: none;
+}
+.rz-text .rz-src { margin: var(--s4) 0 var(--s2); text-align: center !important; font-size: 12.5px; line-height: 1.9; color: var(--pk-ink-3); }
