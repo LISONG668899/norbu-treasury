@@ -1,0 +1,53 @@
+{
+ "version": "3.0.0",
+ "bookname": "MITRA Tibetan-Chinese (2026)",
+ "wordcount": "320516",
+ "synwordcount": "638787",
+ "idxfilesize": "11864008",
+ "sametypesequence": "h",
+ "author": "Dharmamitra",
+ "description": "Tibetan headwords with all Chinese renderings found in aligned Tibetan-Chinese parallel sentences, ranked by frequency, with example sentence pairs linked to their source texts. Tibetan is given in Tibetan script and Wylie.",
+ "date": "2026.09.26"
+}
+{"shards": 4096, "pshards": 1024, "count": 320516, "aliases": 320516, "raw": 0, "source": "MITRA Tibetan-Chinese (2026)", "date": "2026.09.26"}
+syn sample:
+ཀ	ka
+ཀ་	ka
+ཀ་ཀ་ལ	ka ka la
+ཀ་ཀ་ལ་	ka ka la
+ཀ་ཁ་ག་གྷ་ང	ka kha ga g+ha nga
+ཀ་ཁ་ག་གྷ་ང་	ka kha ga g+ha nga
+ཀ་ཊ་མོ་ར་ཀ	ka Ta mo ra ka
+ཀ་ཊ་མོ་ར་ཀ་	ka Ta mo ra ka
+ཀ་ཊ་མོ་ར་ཀ་ཏི་ཥྱ	ka Ta mo ra ka ti Sh+ya
+ཀ་ཊ་མོ་ར་ཀ་ཏི་ཥྱ་	ka Ta mo ra ka ti Sh+ya
+ཀ་ཌ་མོ་ར་ཀ་ཏི་ཤྱ	ka Da mo ra ka ti sh+ya
+ཀ་ཌ་མོ་ར་ཀ་ཏི་ཤྱ་	ka Da mo ra ka ti sh+ya
+ཀ་ཌ་མོར་ཀ་ཏི་ཤྱ	ka Da mor ka ti sh+ya
+ཀ་ཌ་མོར་ཀ་ཏི་ཤྱ་	ka Da mor ka ti sh+ya
+ཀ་ཏ་པུ་ཏ་ན	ka ta pu ta na
+ཀ་ཏ་པུ་ཏ་ན་	ka ta pu ta na
+ཀ་ཏ་མོ་ར་ཀ	ka ta mo ra ka
+ཀ་ཏ་མོ་ར་ཀ་	ka ta mo ra ka
+ཀ་ཏ་མོ་ར་ཀ་ཏི་ཤ	ka ta mo ra ka ti sha
+ཀ་ཏ་མོ་ར་ཀ་ཏི་ཤ་	ka ta mo ra ka ti sha
+ཀ་ཏ་མོ་ར་ཀ་ཏི་ཥྱ	ka ta mo ra ka ti Sh+ya
+ཀ་ཏ་མོ་ར་ཀ་ཏི་ཥྱ་	ka ta mo ra ka ti Sh+ya
+ཀ་ཏ་ཡ་ན་བརྒྱད་ཀྱི་སྒྲུབ་པའི་ཐབས	ka ta ya na brgyad kyi sgrub pa'i thabs
+ཀ་ཏ་ཡ་ན་བརྒྱད་ཀྱི་སྒྲུབ་པའི་ཐབས་	ka ta ya na brgyad kyi sgrub pa'i thabs
+ཀ་ཏའི་བུ་ཆེན་པོ	ka ta'i bu chen po
+ཀ་ཏའི་བུ་ཆེན་པོ་	ka ta'i bu chen po
+ཀ་ཏཡའ་ན་དང་ཡང་དག་རྒྱལ་བ་ཅན	ka taya' na dang yang dag rgyal ba can
+ཀ་ཏཡའ་ན་དང་ཡང་དག་རྒྱལ་བ་ཅན་	ka taya' na dang yang dag rgyal ba can
+ཀ་ཏཡའ་ཡ་ན	ka taya' ya na
+ཀ་ཏཡའ་ཡ་ན་	ka taya' ya na
+ཀ་ཏཡའ་ཡ་ན་ཆེན་པོ	ka taya' ya na chen po
+ཀ་ཏཡའ་ཡ་ན་ཆེན་པོ་	ka taya' ya na chen po
+ཀ་ཏི་མོ་ར་ཀ་ཏི་ཤྱ	ka ti mo ra ka ti sh+ya
+ཀ་ཏི་མོ་ར་ཀ་ཏི་ཤྱ་	ka ti mo ra ka ti sh+ya
+ཀ་ཏི་མོ་ར་ཀ་ཏི་ཥྱ	ka ti mo ra ka ti Sh+ya
+ཀ་ཏི་མོ་ར་ཀ་ཏི་ཥྱ་	ka ti mo ra ka ti Sh+ya
+ཀ་ཏྱའི་ཁྱུ་མཆོག	ka t+ya'i khyu mchog
+ཀ་ཏྱའི་ཁྱུ་མཆོག་	ka t+ya'i khyu mchog
+ཀ་ཏྱའི་ཁྱུ་མཆོག་དང	ka t+ya'i khyu mchog dang
+ཀ་ཏྱའི་ཁྱུ་མཆོག་དང་	ka t+ya'i khyu mchog dang
