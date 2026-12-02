@@ -5,6 +5,8 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, withBase } from 'vitepress'
 import { useI18n, localePath, rootPathOf } from '../i18n'
 
+// 金刚杵下的网站名随语言切换（字体见 custom.css 的 .pk-footer-text）
+const FOOT: Record<string, string> = { bo: 'པད་མ་དཀར་པོའི་རིག་མཛོད།', zh: '白莲花智慧宝藏', zht: '白蓮花智慧寶藏', en: 'LOTUS WISDOM TROVE' }
 const route = useRoute()
 const { lang, t } = useI18n()
 const here = computed(() => rootPathOf(route.path))
@@ -42,7 +44,7 @@ onBeforeUnmount(() => ro?.disconnect())
   <div ref="bottom" class="pk-bottom">
   <footer class="pk-footer">
     <img class="pk-footer-icon" :src="withBase('/logo-vajra.png')" alt="" />
-    <div class="pk-footer-text">© 2026 LOTUS WISDOM TROVE</div>
+    <div class="pk-footer-text" :class="`ft-${lang}`">© 2026 {{ FOOT[lang] || FOOT.bo }}</div>
   </footer>
   <div class="pk-band pk-band-bottom" :class="`ui-${lang}`">
     <nav class="pk-nav pk-footnav" :aria-label="t('about')">
