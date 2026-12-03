@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 藏文词典：藏→汉（Dharmamitra 藏汉对照词典）、藏→英（MITRA Tibetan Lexicon 的英文部分），均 CC BY-SA 4.0。
 // 数据在 R2，经 /api/dict 查询（functions/api/dict.js）。与划线 AI 翻译无关，只在“词典”页使用。网址带 ?q= 便于分享、返回。
-// 不显示译法次数（对读者没有实际意义）。汉文数据是大正藏繁体；简体界面在结果显示出来后再转成简体（opencc-js，只在需要时加载）。
+// 不显示译法次数（对读者没有实际意义）。汉文数据是大正藏繁体；简体、藏文界面在结果显示出来后再转成简体（opencc-js，只在需要时加载）。
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from '../i18n'
 
@@ -47,10 +47,10 @@ const box = ref<HTMLElement | null>(null)
 // 英文界面先列英译，其余界面先列汉译
 const order = computed(() => (lang.value === 'en' ? ['en', 'zh'] : ['zh', 'en']))
 
-// 简体界面：结果显示出来后，把汉文部分转成简体
+// 简体和藏文界面：结果显示出来后，把汉文部分转成简体（繁体、英文界面保留大正藏繁体原文）
 let t2s: ((s: string) => string) | null = null
 async function toSimplified() {
-  if (lang.value !== 'zh' || !box.value) return
+  if (lang.value === 'zht' || lang.value === 'en' || !box.value) return   // 简体、藏文界面都显示简体
   if (!t2s) {
     const OpenCC: any = await import('opencc-js/t2cn')
     t2s = OpenCC.Converter({ from: 'tw', to: 'cn' })
