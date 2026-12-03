@@ -23,6 +23,16 @@ export default {
     app.component('SavedList', SavedList)
     app.component('MessageForm', MessageForm)
     app.component('MediaImage', MediaImage)
+    // 网站更新后：新的离线缓存程序一接管就自动刷新一次，读者马上看到新版
+    // （否则手机上第一次打开仍是旧版，要再开一次才更新）。首次安装时没有旧程序，不刷新。
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      let done = false
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (done) return
+        done = true
+        location.reload()
+      })
+    }
   },
   Layout() {
     const route = useRoute()
