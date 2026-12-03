@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// 藏→汉对照词典（Dharmamitra，CC BY-SA 4.0）。数据在 R2，经 /api/dict 查询（functions/api/dict.js）。
-// 与划线 AI 翻译无关，只在“词典”页使用。网址带 ?q= 便于分享、返回。
-import { computed, nextTick, onMounted, ref } from 'vue'
+// 藏文词典：藏→汉（Dharmamitra 藏汉对照词典）、藏→英（MITRA Tibetan Lexicon 的英文部分），均 CC BY-SA 4.0。
+// 数据在 R2，经 /api/dict 查询（functions/api/dict.js）。与划线 AI 翻译无关，只在“词典”页使用。网址带 ?q= 便于分享、返回。
+// 不显示译法次数（对读者没有实际意义）。汉文数据是大正藏繁体；简体界面在结果显示出来后再转成简体（opencc-js，只在需要时加载）。
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from '../i18n'
 
 const { lang } = useI18n()
@@ -10,42 +11,57 @@ const L: Record<string, Record<string, string>> = {
   ph:      { bo: 'བོད་ཡིག་གམ་ Wylie འབྲི།', zh: '输入藏文或威利转写', zht: '輸入藏文或威利轉寫', en: 'Tibetan script or Wylie' },
   go:      { bo: 'འཚོལ།', zh: '查询', zht: '查詢', en: 'Look up' },
   hint:    { bo: 'དཔེར་ན།', zh: '例如：', zht: '例如：', en: 'Try:' },
-  rend:    { bo: 'རྒྱ་ཡིག་གི་འགྱུར་ཚིག', zh: '汉译', zht: '漢譯', en: 'Chinese renderings' },
+  zh:      { bo: 'རྒྱ་ཡིག', zh: '汉译', zht: '漢譯', en: 'Chinese' },
+  en:      { bo: 'དབྱིན་ཡིག', zh: '英译', zht: '英譯', en: 'English' },
   ex:      { bo: 'དཔེ་བརྗོད།', zh: '例句', zht: '例句', en: 'Examples' },
   more:    { bo: 'དཔེ་བརྗོད་གཞན་ཡང་།', zh: '更多例句', zht: '更多例句', en: 'More examples' },
   rel:     { bo: 'འབྲེལ་ཡོད་ཚིག', zh: '相关词条', zht: '相關詞條', en: 'Related entries' },
   miss:    { bo: 'ཚིག་འདི་མ་རྙེད།', zh: '没有找到这个词', zht: '沒有找到這個詞', en: 'No entry found' },
+  none:    { bo: 'མེད།', zh: '暂无', zht: '暫無', en: 'None' },
   loading: { bo: 'འཚོལ་བཞིན་པ། …', zh: '正在查询…', zht: '正在查詢…', en: 'Looking up…' },
   err:     { bo: 'འཚོལ་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་རོགས།', zh: '查询失败，请稍后再试', zht: '查詢失敗，請稍後再試', en: 'Lookup failed. Please try again.' },
-  stats:   { bo: 'ཟུང་སྒྲིག {a} · དཔེ་ཆ {b} · འགྱུར་ཚིག {c}', zh: '对齐 {a} 处 · 见于 {b} 部典籍 · {c} 种汉译', zht: '對齊 {a} 處 · 見於 {b} 部典籍 · {c} 種漢譯', en: '{a} aligned occurrences · {b} texts · {c} renderings' },
   credit:  {
-    bo: 'ཚིག་མཛོད་འདི་ Dharmamitra (Sebastian Nehrdich, Kurt Keutzer) ཡིས་བོད་རྒྱའི་དཔེ་ཆ་ཟུང་སྒྲིག་ལས་རང་འགུལ་གྱིས་བསྒྲིགས་པ་ཡིན། ལག་ཞིབ་མ་བྱས་པས་དཔྱད་གཞིར་ཙམ་བཟུང་ནས་དྲངས་པའི་གཞུང་ལ་གཞི་བཅོལ་རོགས།',
-    zh: '本词典由 Dharmamitra（Sebastian Nehrdich、Kurt Keutzer）根据藏汉平行经文自动对齐生成，未经人工校订，仅供参考；请以所引经文为准。',
-    zht: '本詞典由 Dharmamitra（Sebastian Nehrdich、Kurt Keutzer）根據藏漢平行經文自動對齊生成，未經人工校訂，僅供參考；請以所引經文為準。',
-    en: 'Generated automatically by Dharmamitra (Sebastian Nehrdich, Kurt Keutzer) from word alignments in Tibetan–Chinese parallel texts; not checked by hand. Treat entries as pointers and check the cited passages.'
+    bo: 'ཚིག་མཛོད་འདི་ Dharmamitra (Sebastian Nehrdich, Kurt Keutzer) ཡིས་བོད་རྒྱ་དང་བོད་དབྱིན་གྱི་དཔེ་ཆ་ཟུང་སྒྲིག་ལས་རང་འགུལ་གྱིས་བསྒྲིགས་པ་ཡིན། ལག་ཞིབ་མ་བྱས་པས་དཔྱད་གཞིར་ཙམ་བཟུང་ནས་དྲངས་པའི་གཞུང་ལ་གཞི་བཅོལ་རོགས།',
+    zh: '本词典由 Dharmamitra（Sebastian Nehrdich、Kurt Keutzer）根据藏汉、藏英平行文本自动对齐生成，英文释义由语言模型撰写，均未经人工校订，仅供参考；请以所引经文为准。',
+    zht: '本詞典由 Dharmamitra（Sebastian Nehrdich、Kurt Keutzer）根據藏漢、藏英平行文本自動對齊生成，英文釋義由語言模型撰寫，均未經人工校訂，僅供參考；請以所引經文為準。',
+    en: 'Generated automatically by Dharmamitra (Sebastian Nehrdich, Kurt Keutzer) from word alignments in Tibetan–Chinese and Tibetan–English parallel texts; English definitions drafted by a language model. Not checked by hand — treat entries as pointers and check the cited passages.'
   }
 }
 const t = (k: string) => L[k][lang.value] || L[k].bo
 const EXAMPLES = ['སེམས་ཅན', 'བྱང་ཆུབ་སེམས་དཔའ', 'སྟོང་པ་ཉིད', 'ཡེ་ཤེས', 'sems can']
 
-type Ex = [string, string, string, [string, string][]]
+type ZhEx = [string, string, string, [string, string][]]
+type Sense = [string, string[], string, [string, string, string, string][]]
 type Entry = {
-  q: string; w?: string; y?: string; n?: number[]; r?: [string, number, number][]
-  x?: [string, Ex[]][]; h?: string; related: string[]; missing?: boolean
+  q: string; w?: string; y?: string; missing?: boolean; related: string[]
+  zh?: { r?: string[]; x?: [string, ZhEx[]][]; h?: string } | null
+  en?: { s: Sense[] } | null
 }
 
 const input = ref('')
-const GRP = 8                 // 例句先显示前 8 种汉译，其余点“更多例句”
-const allEx = ref(false)
-const pct = (v: number) => (v >= 1 ? Math.round(v) + '%' : '<1%')
 const state = ref<'idle' | 'loading' | 'ok' | 'err'>('idle')
 const data = ref<Entry | null>(null)
+const GRP = 8                 // 汉译例句先显示前 8 种译法，其余点“更多例句”
+const allEx = ref(false)
+const box = ref<HTMLElement | null>(null)
+// 英文界面先列英译，其余界面先列汉译
+const order = computed(() => (lang.value === 'en' ? ['en', 'zh'] : ['zh', 'en']))
 
-const stats = computed(() => {
-  const n = data.value?.n
-  if (!n || n.length < 3) return ''
-  return t('stats').replace('{a}', n[0].toLocaleString()).replace('{b}', n[1].toLocaleString()).replace('{c}', n[2].toLocaleString())
-})
+// 简体界面：结果显示出来后，把汉文部分转成简体
+let t2s: ((s: string) => string) | null = null
+async function toSimplified() {
+  if (lang.value !== 'zh' || !box.value) return
+  if (!t2s) {
+    const OpenCC: any = await import('opencc-js/t2cn')
+    t2s = OpenCC.Converter({ from: 'tw', to: 'cn' })
+  }
+  const walker = document.createTreeWalker(box.value, NodeFilter.SHOW_TEXT)
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const v = n.nodeValue || ''
+    if (/[一-鿿]/.test(v)) n.nodeValue = t2s!(v)
+  }
+}
+watch([data, allEx], async () => { await nextTick(); toSimplified() })
 
 let seq = 0
 async function look(q: string, push = true) {
@@ -64,8 +80,8 @@ async function look(q: string, push = true) {
     const j = await r.json()
     if (my !== seq) return
     if (!r.ok) throw new Error()
-    data.value = j
     allEx.value = false
+    data.value = j
     state.value = 'ok'
     window.scrollTo({ top: 0 })
   } catch {
@@ -104,48 +120,70 @@ onMounted(() => {
     <p v-else-if="state === 'loading'" class="pk-dict-note">{{ t('loading') }}</p>
     <p v-else-if="state === 'err'" class="pk-dict-note">{{ t('err') }}</p>
 
-    <template v-if="state === 'ok' && data">
+    <div v-if="state === 'ok' && data" ref="box">
       <p v-if="data.missing" class="pk-dict-note">{{ t('miss') }}：{{ data.q }}</p>
 
       <article v-else class="pk-dict-entry">
         <header>
           <h2 class="pk-dict-head">{{ data.w }}</h2>
           <div v-if="data.y" class="pk-dict-wy">{{ data.y }}</div>
-          <div v-if="stats" class="pk-dict-stats">{{ stats }}</div>
         </header>
 
-        <!-- 格式无法解析的条目：原样显示 -->
-        <div v-if="data.h" class="pk-dict-raw" v-html="data.h"></div>
-
-        <section v-if="data.r && data.r.length">
-          <h3>{{ t('rend') }}</h3>
-          <ol class="pk-dict-rend">
-            <li v-for="(r, i) in data.r" :key="i">
-              <a v-if="data.x && i < data.x.length" href="#" @click.prevent="jump(i)" class="pk-dict-zh">{{ r[0] }}</a>
-              <span v-else class="pk-dict-zh">{{ r[0] }}</span>
-              <span class="pk-dict-cnt">{{ r[1].toLocaleString() }} · {{ pct(r[2]) }}</span>
-            </li>
-          </ol>
-        </section>
-
-        <section v-if="data.x && data.x.length">
-          <h3>{{ t('ex') }}</h3>
-          <div v-for="(g, i) in allEx ? data.x : data.x.slice(0, GRP)" :key="i" :id="'pk-dx-' + i" class="pk-dict-grp">
-            <div class="pk-dict-grp-h">{{ i + 1 }}. <b>{{ g[0] }}</b></div>
-            <div v-for="(e, j) in g[1]" :key="j" class="pk-dict-ex">
-              <div class="pk-dict-bo" v-html="e[0]"></div>
-              <div class="pk-dict-exwy" v-html="e[1]"></div>
-              <div class="pk-dict-exzh" v-html="e[2]"></div>
-              <div v-if="e[3].length" class="pk-dict-src">
-                <template v-for="(l, k) in e[3]" :key="k">
-                  <span v-if="k"> ⟷ </span>
-                  <a :href="l[0]" target="_blank" rel="noopener" v-html="l[1]"></a>
+        <template v-for="part in order" :key="part">
+          <!-- 藏→汉 -->
+          <section v-if="part === 'zh'" class="pk-dict-part">
+            <h3>{{ t('zh') }}</h3>
+            <p v-if="!data.zh" class="pk-dict-note">{{ t('none') }}</p>
+            <div v-else-if="data.zh.h" class="pk-dict-raw" v-html="data.zh.h"></div>
+            <template v-else>
+              <div class="pk-dict-rend">
+                <template v-for="(r, i) in data.zh.r" :key="i">
+                  <a v-if="data.zh.x && i < data.zh.x.length" href="#" class="pk-dict-zh" @click.prevent="jump(i)">{{ r }}</a>
+                  <span v-else class="pk-dict-zh">{{ r }}</span>
                 </template>
               </div>
-            </div>
-          </div>
-          <button v-if="!allEx && data.x.length > GRP" type="button" class="pk-dict-more" @click="allEx = true">{{ t('more') }}（{{ data.x.length - GRP }}）</button>
-        </section>
+              <template v-if="data.zh.x && data.zh.x.length">
+                <h4>{{ t('ex') }}</h4>
+                <div v-for="(g, i) in allEx ? data.zh.x : data.zh.x.slice(0, GRP)" :key="i" :id="'pk-dx-' + i" class="pk-dict-grp">
+                  <div class="pk-dict-grp-h">{{ i + 1 }}. <b>{{ g[0] }}</b></div>
+                  <div v-for="(e, j) in g[1]" :key="j" class="pk-dict-ex">
+                    <div class="pk-dict-bo" v-html="e[0]"></div>
+                    <div class="pk-dict-exwy" v-html="e[1]"></div>
+                    <div class="pk-dict-exzh" v-html="e[2]"></div>
+                    <div v-if="e[3].length" class="pk-dict-src">
+                      <template v-for="(l, k) in e[3]" :key="k">
+                        <span v-if="k"> ⟷ </span>
+                        <a :href="l[0]" target="_blank" rel="noopener" v-html="l[1]"></a>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+                <button v-if="!allEx && data.zh.x.length > GRP" type="button" class="pk-dict-more" @click="allEx = true">{{ t('more') }}</button>
+              </template>
+            </template>
+          </section>
+
+          <!-- 藏→英 -->
+          <section v-else class="pk-dict-part">
+            <h3>{{ t('en') }}</h3>
+            <p v-if="!data.en" class="pk-dict-note">{{ t('none') }}</p>
+            <ol v-else class="pk-dict-senses" lang="en">
+              <li v-for="(s, i) in data.en.s" :key="i">
+                <div class="pk-dict-def" v-html="s[0]"></div>
+                <div v-if="s[1].length" class="pk-dict-enr">{{ s[1].join(', ') }}</div>
+                <div v-if="s[2]" class="pk-dict-enote" v-html="s[2]"></div>
+                <div v-for="(e, j) in s[3]" :key="j" class="pk-dict-ex">
+                  <div class="pk-dict-bo" v-html="e[0]"></div>
+                  <div class="pk-dict-exen" v-html="e[1]"></div>
+                  <div class="pk-dict-src">
+                    <a v-if="e[3]" :href="e[3]" target="_blank" rel="noopener">{{ e[2] || 'dharmamitra.org' }}</a>
+                    <span v-else>{{ e[2] }}</span>
+                  </div>
+                </div>
+              </li>
+            </ol>
+          </section>
+        </template>
       </article>
 
       <section v-if="data.related && data.related.length" class="pk-dict-relw">
@@ -154,7 +192,7 @@ onMounted(() => {
           <a v-for="w in data.related" :key="w" href="#" class="pk-dict-chip" @click.prevent="look(w)">{{ w }}</a>
         </div>
       </section>
-    </template>
+    </div>
 
     <p class="pk-dict-credit">
       {{ t('credit') }}

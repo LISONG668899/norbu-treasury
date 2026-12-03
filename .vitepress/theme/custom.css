@@ -1017,13 +1017,19 @@ html[lang="en"] .pk-item-name { letter-spacing: .01em; }
 .pk-dict-entry header { margin: var(--s2) 0; }
 .pk-dict-head { margin: 0; font-family: var(--font-bo); font-size: 30px; font-weight: 400; line-height: 1.7; border: 0; padding: 0; }
 .pk-dict-wy { color: var(--pk-ink-2); font-size: 15px; }
-.pk-dict-stats { margin-top: 4px; color: var(--pk-ink-3); font-size: 13px; }
 .pk-dict h3 { margin: var(--s3) 0 var(--s1); font-family: var(--font-ui); font-size: 15px; font-weight: 600; color: var(--pk-ink-2); letter-spacing: .04em; border: 0; padding: 0; }
-.pk-dict-rend { margin: 0; padding: 0 0 0 1.6em; columns: 2 220px; column-gap: var(--s3); }
-.pk-dict-rend li { break-inside: avoid; line-height: 1.9; }
+.pk-dict-part { margin-top: var(--s3); padding-top: var(--s1); }
+.pk-dict-part + .pk-dict-part { border-top: 1px solid var(--pk-border); }
+.pk-dict h4 { margin: var(--s2) 0 var(--s1); font-family: var(--font-ui); font-size: 14px; font-weight: 600; color: var(--pk-ink-3); letter-spacing: .04em; }
+.pk-dict-rend { display: flex; flex-wrap: wrap; gap: 6px 14px; line-height: 1.9; }
 .pk-dict-zh { font-size: 17px; color: var(--pk-ink); text-decoration: none; }
 a.pk-dict-zh { border-bottom: 1px dotted var(--pk-ink-3); }
-.pk-dict-cnt { margin-left: 6px; color: var(--pk-ink-3); font-size: 12px; white-space: nowrap; }
+.pk-dict-senses { margin: 0; padding: 0 0 0 1.4em; }
+.pk-dict-senses > li { margin-bottom: var(--s3); }
+.pk-dict-def { font-size: 16.5px; line-height: 1.75; }
+.pk-dict-enr { margin: 4px 0; color: var(--pk-brand); font-size: 15px; line-height: 1.7; }
+.pk-dict-enote { margin: 2px 0 8px; color: var(--pk-ink-2); font-size: 13.5px; line-height: 1.7; }
+.pk-dict-exen { font-size: 15px; line-height: 1.75; }
 .pk-dict-grp { scroll-margin-top: 130px; margin-bottom: var(--s2); }
 .pk-dict-grp-h { margin: var(--s2) 0 var(--s1); font-size: 16px; }
 .pk-dict-ex { margin: 0 0 var(--s2) 4px; padding: 4px 0 4px 12px; border-left: 2px solid var(--pk-border); }

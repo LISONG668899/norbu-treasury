@@ -1,0 +1,47 @@
+# 藏→英：MITRA Tibetan Lexicon（Dharmamitra，CC BY-SA 4.0）只取英文部分，上传到 R2（lotustrove-texts，dict/tib-eng/ 下）
+# 词典有新版本时：改下面的 LEX_NAME / SUMS，推送即可；或在 GitHub → Actions → 本流程 → Run workflow 手动运行。
+name: 上传藏英词典到 R2
+
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/dict_eng.py', '.github/workflows/dict-eng.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: dict-eng-r2
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      LEX_NAME: mitra-stardict-tib-lexicon-2026.zip
+      SUMS: SHA256SUMS-lexicon-2026.txt
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: lotustrove-texts
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载词典并核对校验值
+        run: |
+          mkdir -p _dl && cd _dl
+          base=https://dharmamitra.org/pub/dictionaries
+          curl -fsSL --retry 3 -o "$LEX_NAME" "$base/$LEX_NAME"
+          curl -fsSL --retry 3 -o sums.txt "$base/$SUMS"
+          grep -F "$LEX_NAME" sums.txt | awk -v z="$LEX_NAME" '{print $1"  "z}' | sha256sum -c -
+          unzip -q "$LEX_NAME" -d src && rm "$LEX_NAME"
+
+      - name: 转换成分片（只取英文）
+        run: python3 scripts/dict_eng.py _dl/src _out _sample && cat _sample/eng.json | head -c 3000
+
+      - name: 上传到 R2
+        run: |
+          aws configure set default.s3.max_concurrent_requests 32
+          aws s3 sync _out "s3://$BUCKET/dict/tib-eng/" --delete --endpoint-url "$R2" \
+            --content-type "application/json; charset=utf-8" --only-show-errors

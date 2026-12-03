@@ -9,5 +9,8 @@
   "devDependencies": {
     "@vite-pwa/vitepress": "^1.1.0",
     "vitepress": "^1.6.4"
+  },
+  "dependencies": {
+    "opencc-js": "^1.4.2"
   }
 }
