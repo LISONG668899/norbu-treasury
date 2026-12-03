@@ -131,7 +131,8 @@ function* canonItems(dir) {
         if (!sec) throw new Error(`未知部类：${vols[vol] || e.sec}（${c.coll} ${e.t}）`)
         const out = [`<h1 class="rz-t-title">${escHtml(withShad(e.title))}</h1>`]
         for (const [label, text] of paras) {
-          out.push(`<div class="rz-folio">${escHtml(label)}</div>`, `<p class="bo">${escHtml(text)}</p>`)
+          // “#”是 Esukhia 标的对勘本校注插入点，读者用不上，去掉
+          out.push(`<div class="rz-folio">${escHtml(label)}</div>`, `<p class="bo">${escHtml(text.replace(/#/g, ''))}</p>`)
         }
         yield { key: `${c.prefix}/${sec}/${vol}/${e.t}`, title: withShad(e.title), order: i, html: out.join('\n') }
       }
