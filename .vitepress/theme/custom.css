@@ -1059,3 +1059,6 @@ html.dark .pk-dict-ex b { color: #e0a7a7; background: rgba(224, 167, 167, .10); 
   user-select: none; -webkit-user-select: none;
 }
 .rz-text .rz-src { margin: var(--s4) 0 var(--s2); text-align: center !important; font-size: 12.5px; line-height: 1.9; color: var(--pk-ink-3); }
+
+/* 词典页没有搜索栏，标题与顶栏之间稍留空 */
+.pk-pagetitle.is-dict { padding-top: var(--s3); }

@@ -30,6 +30,7 @@ onMounted(() => {
 const isHome = computed(() => rootPathOf(route.path).replace(/index\.html$/, '') === '/')
 // 经文页：本站页面里写了 text: true 的，或存放在 R2、网址以 /t/ 开头的
 const isR2Text = computed(() => isTextPath(route.path))
+const isDict = computed(() => rootPathOf(route.path).startsWith('/dictionary/'))
 const isText = computed(() => frontmatter.value.text === true || isR2Text.value)
 const title = computed(() => isR2Text.value ? textTitle.value : String(frontmatter.value.title || page.value.title || ''))
 // 本页标题：就用上一层目录里给这一页起的名字（按钮上写什么，标题就是什么），不加任何括号装饰。
@@ -125,12 +126,13 @@ function onLang(v: Lang) {
   </header>
   </div>
 
-  <div class="pk-searchrow">
+  <!-- 词典页有自己的查词框，不显示站内搜索 -->
+  <div v-if="!isDict" class="pk-searchrow">
     <SearchInline />
   </div>
   </div>
 
-  <div v-if="!isText && !isHome" class="pk-pagetitle">
+  <div v-if="!isText && !isHome" class="pk-pagetitle" :class="{ 'is-dict': isDict }">
     <h1 class="pk-title-main" :class="{ 'is-bo': /[\u0F00-\u0FFF]/.test(pageTitle) }">
       {{ pageTitle }}
     </h1>
