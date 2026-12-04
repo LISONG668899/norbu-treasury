@@ -307,7 +307,7 @@ watch(() => route.path, () => { reset(); close() })
         </button>
       </div>
       <div class="pk-mt-body">
-        <p class="pk-mt-src">{{ source }}</p>
+        <!-- 只显示译文，不再显示所选藏文原文（2026-12-04） -->
         <p v-if="status === 'busy'" class="pk-mt-status">{{ t('mtLoading') }}</p>
         <p v-else-if="status === 'err'" class="pk-mt-status err">
           {{ errMsg }}
