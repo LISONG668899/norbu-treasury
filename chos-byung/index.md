@@ -6,6 +6,11 @@ title: ཆོས་འབྱུང་དང་ལོ་རྒྱུས་ཀྱ�
 catalog:
   style: grid
   slots: 26
+  items:
+    - title: ཆོས་འབྱུང་མཁས་པའི་དགའ་སྟོན། སྟོད་ཆ།
+      link: /chos-byung/mkhas-dga-stod/
+    - title: ཆོས་འབྱུང་མཁས་པའི་དགའ་སྟོན། སྨད་ཆ།
+      link: /chos-byung/mkhas-dga-smad/
 # 原来的经龛（函号）清单先保留在这里，内容确定后再挪到下一层
 shrines:
   items:
