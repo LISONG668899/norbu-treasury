@@ -2,7 +2,8 @@
 // 页面最底部：金刚杵 + 版权，下面一条色带，放 主页 · 收藏 · 词典 · 关于我们（2026-12-02：主页移到左下，关于我们移到右下，留言移到页眉）。
 // 图标下方一律显示文字，任何设备都一样。
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRoute, withBase } from 'vitepress'
+import { useData, useRoute, withBase } from 'vitepress'
+import { isTextPath } from '../textmode'
 import { useI18n, localePath, rootPathOf } from '../i18n'
 
 // 金刚杵下的网站名随语言切换（字体见 custom.css 的 .pk-footer-text）
@@ -10,6 +11,9 @@ const FOOT: Record<string, string> = { bo: 'པད་མ་དཀར་པོའ
 const route = useRoute()
 const { lang, t } = useI18n()
 const here = computed(() => rootPathOf(route.path))
+// 经文正文页（text: true 或 R2 上 /t/ 开头的）不显示金刚杵和网站名，把空间留给正文
+const { frontmatter } = useData()
+const isText = computed(() => frontmatter.value.text === true || isTextPath(route.path))
 const on = (p: string) => (p === '/' ? here.value === '/' : here.value.startsWith(p))
 const link = (p: string) => withBase(localePath(lang.value, p))
 
@@ -42,7 +46,7 @@ onBeforeUnmount(() => ro?.disconnect())
 
 <template>
   <div ref="bottom" class="pk-bottom">
-  <footer class="pk-footer">
+  <footer v-show="!isText" class="pk-footer">
     <img class="pk-footer-icon" :src="withBase('/logo-vajra.png')" alt="" />
     <div class="pk-footer-text" :class="`ft-${lang}`">© 2026 {{ FOOT[lang] || FOOT.bo }}</div>
   </footer>
