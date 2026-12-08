@@ -158,5 +158,15 @@ def _():
     return {'stdout': r.stdout[-800:]}
 
 
+@step('onnxruntime-web')
+def _():
+    r = subprocess.run(['node', str(HERE / 'check_ort.mjs'), str(OUT / 'onnx' / 'model_q8.onnx'),
+                        str(OUT / 'onnx' / 'meta.json'), str(HERE / 'samples.json')],
+                       capture_output=True, text=True, timeout=600)
+    if r.returncode != 0:
+        raise RuntimeError(r.stdout[-1500:] + r.stderr[-1500:])
+    return {'stdout': r.stdout[-1500:]}
+
+
 (HERE / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=1), 'utf-8')
 print('done')
