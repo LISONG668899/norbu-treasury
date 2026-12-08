@@ -1,0 +1,5 @@
+# 跨源隔离：经文页的藏文朗读可以用多线程合成（快几倍）。
+# credentialless 不要求其他网站的图片另加许可头，唐卡图片等照常显示；不支持的浏览器自动忽略。
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless

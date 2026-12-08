@@ -6,6 +6,8 @@
 import { getText, okKey } from '../api/_r2.js'
 
 const SITE = 'པད་མ་དཀར་པོའི་རིག་མཛོད།'
+// 与 public/_headers 相同的跨源隔离头（藏文朗读用多线程合成）
+const ISO = { 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless' }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 
 async function shell(request, env) {
@@ -27,7 +29,7 @@ export async function onRequestGet({ request, env, params }) {
   let html = await shell(request, env)
   if (!html) return new Response('Not found', { status: 404 })
   if (!doc) {
-    return new Response(html, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } })
+    return new Response(html, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', ...ISO } })
   }
   const plain = doc.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)
   html = html
@@ -42,6 +44,6 @@ export async function onRequestGet({ request, env, params }) {
     )
   return new Response(html, {
     status: 200,
-    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' }
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', ...ISO }
   })
 }

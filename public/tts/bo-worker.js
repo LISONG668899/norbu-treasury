@@ -1,6 +1,6 @@
 // ============================================================
 // 藏文朗读的后台线程（经文页的朗读按钮用，见 .vitepress/theme/components/ReadAloud.vue）
-// 模型：Meta MMS 康区藏语 facebook/mms-tts-khg，8 位量化 ONNX（约 38 MB），
+// 模型：Meta MMS 康区藏语 facebook/mms-tts-khg，ONNX（用哪一种精度见 meta.json 的 use），
 // 第一次下载后存进浏览器的 Cache Storage，以后直接取用；合成全在读者本机进行，不经服务器。
 // 消息：
 //   页面 → 线程  { type: 'init' }                   载入模型
@@ -11,14 +11,17 @@
 //                { type: 'audio', id, wav, seconds } 一段的 WAV（ArrayBuffer）
 //                { type: 'error', id?, message }
 // ============================================================
-import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.mjs'
+import * as ort from './ort/ort.wasm.min.mjs'
 import { tokenize } from './bo-tokenize.js'
 
 const MODEL = '/models/mms-tts-khg/'
 const CACHE = 'pk-tts-models'
 
-ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/'
-ort.env.wasm.numThreads = 1
+// onnxruntime-web 1.20.1 放在本站 /tts/ort/（多线程要求引擎文件与网页同源）。
+// 网站发送了跨源隔离的响应头（public/_headers、functions/t），浏览器支持时可用多线程，合成快几倍；
+// 不支持的浏览器（如 Safari）用单线程，句与句之间可能稍有停顿。
+ort.env.wasm.wasmPaths = new URL('./ort/', import.meta.url).href
+ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 1)) : 1
 
 let meta = null
 let session = null
@@ -122,7 +125,7 @@ async function pump() {
 self.onmessage = async (e) => {
   const m = e.data || {}
   if (m.type === 'init') {
-    try { await init(m.variant); postMessage({ type: 'ready' }) }
+    try { await init(m.variant); postMessage({ type: 'ready', threads: ort.env.wasm.numThreads }) }
     catch (err) { postMessage({ type: 'error', message: String(err?.message || err) }) }
   } else if (m.type === 'synth') {
     queue.push({ id: m.id, text: m.text })
