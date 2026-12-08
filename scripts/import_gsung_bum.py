@@ -52,7 +52,7 @@ def name_title(name):
     t = re.sub(r'\s+(?:གསར་བསྣན|མཁས་དབང་?|མཁས་དབང་སངས་རྡོར|སངས་རྒྱས་རྡོ་རྗེ)།?$', '', t.strip())   # 文件名末尾的附注
     return t.strip()
 
-HEAD_END = re.compile(r'བཞུགས(?:་སོ)?|བཞུགས་ས')
+HEAD_END = re.compile(r'བཞུགས(?:་སོ|(?=[།༎\s]|$))')
 def parse(text, fallback):
     t = text.replace('\xa0', ' ').replace('\r', '\n').replace('\u000b', '\n')
     lines = [x.strip() for x in t.split('\n') if x.strip()]
@@ -64,8 +64,10 @@ def parse(text, fallback):
             h, j = x, i
             while not HEAD_END.search(h) and j + 1 < len(lines) and j < i + 3 and len(h) < 300:
                 j += 1; h += lines[j]
-            if HEAD_END.search(h) and len(h) < 400:
-                m = re.match(r'(.*?བཞུགས(?:་སོ)?[།༎ ]*)(.*)$', h)
+            m = re.match(r'(.*?བཞུགས(?:་སོ|(?=[།༎\s]|$))[།༎ ]*)(.*)$', h)
+            core = re.sub(r'^[༄༅།༎\s]+', '', m.group(1)) if m else ''
+            # 真正的篇名：不长，“།” 或 “། །” 最多两处（连篇名末尾）；否则是正文偈颂里碰巧有 “བཞུགས”，篇名改用文件名
+            if m and len(core) < 220 and len(re.findall(r'།(?:\s*།)?', core)) <= 2:
                 head, rest = m.group(1).strip(), m.group(2).strip()
                 lines = ([rest] if rest else []) + lines[j + 1:]
             else:
@@ -77,6 +79,7 @@ def parse(text, fallback):
     short = re.sub(r'\s*(?:[ཞཅཤ]ེས་བྱ་བ(?:་|\s)?)?བཞུགས(?:་སོ)?[།༎ ]*$', '', short).strip()
     short = re.sub(r'[།༎ ]+$', '', short)
     short = re.sub(r'(?<!ང)་$', '', short)
+    short = re.sub(r'\s+', ' ', short)
     if not re.search(r'[ཀགཤ][ཱ-྄]*$', short): short += '།'
     body = ' '.join(lines)
     paras = []
