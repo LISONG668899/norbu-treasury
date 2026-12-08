@@ -25,7 +25,7 @@ srv = socketserver.ThreadingTCPServer(('127.0.0.1', 8765), H)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
 from playwright.sync_api import sync_playwright
-JS = '''async (texts) => {
+JS = '''async ([texts, variant]) => {
   const w = new Worker('/tts/bo-worker.js', { type: 'module' })
   const log = []
   const wait = (pred) => new Promise((res, rej) => {
@@ -33,9 +33,9 @@ JS = '''async (texts) => {
     w.onerror = (e) => rej('worker error ' + (e.message || ''))
   })
   let t0 = performance.now()
-  w.postMessage({ type: 'init' })
+  w.postMessage({ type: 'init', variant })
   await wait((m) => m.type === 'ready')
-  log.push('ready ' + Math.round(performance.now() - t0) + ' ms')
+  log.push(variant + ' ready ' + Math.round(performance.now() - t0) + ' ms')
   for (const [k, text] of texts) {
     t0 = performance.now()
     w.postMessage({ type: 'synth', id: 1, text })
@@ -55,7 +55,10 @@ with sync_playwright() as p:
     errs = []
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.goto('http://127.0.0.1:8765/index.html')
-    out = pg.evaluate(JS, segs)
+    out = []
+    for variant in ['q8', 'q8d', 'fp32']:
+        pg.goto('http://127.0.0.1:8765/index.html')
+        out += pg.evaluate(JS, [segs, variant])
     print(json.dumps({'log': out, 'console_errors': errs[:5]}, ensure_ascii=False))
     b.close()
 srv.shutdown()

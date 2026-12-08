@@ -115,8 +115,15 @@ def _():
     q8 = d / 'model_q8.onnx'
     quantize_dynamic(str(fp32), str(q8), weight_type=QuantType.QUInt8,
                      op_types_to_quantize=['MatMul', 'Gather', 'Conv', 'ConvTranspose'])
-    out = {'files': {}, 'sizes_mb': {}, 'seconds': {}, 'ms': {}}
-    for f in (fp32, q8):
+    # 另一种：声码器（decoder，HiFi-GAN）保持原精度，其余量化——浏览器里整数卷积很慢，看看哪种更合算
+    import onnx
+    g = onnx.load(str(fp32))
+    dec = [n.name for n in g.graph.node if '/decoder/' in n.name]
+    q8d = d / 'model_q8d.onnx'
+    quantize_dynamic(str(fp32), str(q8d), weight_type=QuantType.QUInt8,
+                     op_types_to_quantize=['MatMul', 'Gather', 'Conv', 'ConvTranspose'], nodes_to_exclude=dec)
+    out = {'files': {}, 'sizes_mb': {}, 'seconds': {}, 'ms': {}, 'decoder_nodes': len(dec)}
+    for f in (fp32, q8, q8d):
         sess = ort.InferenceSession(str(f))
         for name, txt in samples.items():
             enc = tok(txt, return_tensors='np')
@@ -137,7 +144,8 @@ def _():
         # add_blank：每个字符前后插入的“空白”编号（取分词器实际插入的那个）
         'pad_id': tok('ཀ')['input_ids'][0] if info['add_blank'] else None,
         'vocab': tok.get_vocab(),
-        'files': {'fp32': 'model.onnx', 'q8': 'model_q8.onnx'},
+        'files': {'fp32': 'model.onnx', 'q8': 'model_q8.onnx', 'q8d': 'model_q8d.onnx'},
+        'use': os.environ.get('TTS_USE', 'q8'),
         'version': time.strftime('%Y%m%d%H%M', time.gmtime()),
     }
     # 浏览器端的分词要与 Python 一致：把几段样本的 input_ids 记下来，供核对

@@ -59,13 +59,14 @@ async function cachedFetch(url, onProgress) {
   return buf
 }
 
-function init() {
+function init(variant) {
   if (!loading) {
     loading = (async () => {
       const r = await fetch(MODEL + 'meta.json', { cache: 'no-cache' })
       if (!r.ok) throw new Error('meta ' + r.status)
       meta = await r.json()
-      const url = MODEL + meta.files.q8 + '?v=' + (meta.version || '1')
+      const file = meta.files[variant || meta.use || 'q8']
+      const url = MODEL + file + '?v=' + (meta.version || '1')
       const bytes = await cachedFetch(url, (loaded, total) => postMessage({ type: 'progress', loaded, total }))
       session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'] })
     })()
@@ -121,7 +122,7 @@ async function pump() {
 self.onmessage = async (e) => {
   const m = e.data || {}
   if (m.type === 'init') {
-    try { await init(); postMessage({ type: 'ready' }) }
+    try { await init(m.variant); postMessage({ type: 'ready' }) }
     catch (err) { postMessage({ type: 'error', message: String(err?.message || err) }) }
   } else if (m.type === 'synth') {
     queue.push({ id: m.id, text: m.text })

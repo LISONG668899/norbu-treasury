@@ -9,6 +9,7 @@ for (const [k, text] of Object.entries(samples)) {
   const py = meta.check[k]
   const same = JSON.stringify(js) === JSON.stringify(py)
   if (!same) bad++
-  console.log(k, same ? 'same' : 'DIFF\n js ' + js.join(',') + '\n py ' + py.join(','))
+  let i = 0; while (i < js.length && js[i] === py[i]) i++
+  console.log(k, same ? 'same' : `DIFF at ${i} (js ${js.length}, py ${py.length}): js ${js.slice(Math.max(0, i - 6), i + 10)} / py ${py.slice(Math.max(0, i - 6), i + 10)}`)
 }
 if (bad) process.exit(1)
