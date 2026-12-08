@@ -28,6 +28,13 @@
 @font-face { font-family: "PK Foot SC"; src: url("/fonts/foot-sc.woff2") format("woff2"); unicode-range: U+00A9, U+0020-007E, U+767D, U+83B2, U+82B1, U+667A, U+6167, U+5B9D, U+85CF; font-display: swap; }
 @font-face { font-family: "PK Foot TC"; src: url("/fonts/foot-tc.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "PK Foot BO"; src: url("/fonts/foot-bo.woff2") format("woff2"); unicode-range: U+0F00-0FFF; font-display: swap; }
+/* 却嘉体（TibetanChogyal，Tony Duff）：scripts/build_chogyal.py 由 TibetDoc 旧编码字体转成 Unicode 字体，只管显示，文字本身仍是 Unicode */
+@font-face {
+  font-family: "PK Chogyal";
+  src: url("/fonts/chogyal.woff2") format("woff2");
+  unicode-range: U+0F00-0FFF;
+  font-display: swap;
+}
 @font-face {
   font-family: "Noto Serif Tibetan Web";
   src: url("/fonts/NotoSerifTibetan-bo.woff2") format("woff2");
@@ -37,9 +44,9 @@
 
 :root {
   /* ---- 字体 ---- */
-  --font-ui: "Noto Serif Tibetan Web", "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-ui: "PK Chogyal", "Noto Serif Tibetan Web", "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --font-read: var(--font-ui);
-  --font-bo: "Noto Serif Tibetan Web", serif;
+  --font-bo: "PK Chogyal", "Noto Serif Tibetan Web", serif;
 
   /* ---- 字号：界面（中文 / 英文） ---- */
   --t-sm: 13px;       /* 注释 */
