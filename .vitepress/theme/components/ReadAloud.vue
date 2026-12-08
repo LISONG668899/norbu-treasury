@@ -207,6 +207,21 @@ function start() {
   status.value = 'loading'
   pct.value = 0
   const i = firstVisible()
+  // 第一句切短一些（在音节点“་”处），能更快开口
+  const f = segs[i]
+  if (f.text.length > 48) {
+    const parts: Seg[] = []
+    let a = f.start
+    while (f.end - a > 48) {
+      let cut = f.el.textContent!.lastIndexOf('་', a + 36)
+      if (cut <= a + 12) cut = a + 36
+      parts.push({ el: f.el, start: a, end: cut + 1, text: f.el.textContent!.slice(a, cut + 1) })
+      a = cut + 1
+      if (parts.length === 1) break
+    }
+    parts.push({ el: f.el, start: a, end: f.end, text: f.el.textContent!.slice(a, f.end) })
+    segs.splice(i, 1, ...parts)
+  }
   getWorker().postMessage({ type: 'init' })
   playFrom(i)
 }
