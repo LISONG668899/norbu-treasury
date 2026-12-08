@@ -1,5 +1,5 @@
 {
- "time": "2026-12-08 04:47:32 UTC",
+ "time": "2026-12-08 04:53:56 UTC",
  "model": "facebook/mms-tts-khg",
  "steps": {
   "pytorch": {
@@ -36,32 +36,32 @@
     "model_q8d.onnx": 73.2
    },
    "seconds": {
-    "model-sutra": 34.2,
-    "model-commentary": 25.2,
-    "model-doha": 21.1,
-    "model-mantra": 5.9,
-    "model_q8-sutra": 34.7,
-    "model_q8-commentary": 25.2,
-    "model_q8-doha": 19.0,
-    "model_q8-mantra": 5.5,
-    "model_q8d-sutra": 34.3,
-    "model_q8d-commentary": 26.3,
-    "model_q8d-doha": 19.2,
-    "model_q8d-mantra": 5.7
+    "model-sutra": 33.8,
+    "model-commentary": 25.7,
+    "model-doha": 18.7,
+    "model-mantra": 6.2,
+    "model_q8-sutra": 35.5,
+    "model_q8-commentary": 25.6,
+    "model_q8-doha": 19.2,
+    "model_q8-mantra": 5.8,
+    "model_q8d-sutra": 33.2,
+    "model_q8d-commentary": 27.0,
+    "model_q8d-doha": 18.5,
+    "model_q8d-mantra": 5.6
    },
    "ms": {
-    "model-sutra": 3890,
-    "model-commentary": 2797,
-    "model-doha": 2300,
-    "model-mantra": 600,
-    "model_q8-sutra": 4367,
-    "model_q8-commentary": 2977,
-    "model_q8-doha": 2151,
-    "model_q8-mantra": 461,
-    "model_q8d-sutra": 3869,
-    "model_q8d-commentary": 2872,
-    "model_q8d-doha": 2058,
-    "model_q8d-mantra": 602
+    "model-sutra": 6933,
+    "model-commentary": 5244,
+    "model-doha": 3797,
+    "model-mantra": 1284,
+    "model_q8-sutra": 6823,
+    "model_q8-commentary": 4787,
+    "model_q8-doha": 3459,
+    "model_q8-mantra": 939,
+    "model_q8d-sutra": 6862,
+    "model_q8d-commentary": 5470,
+    "model_q8d-doha": 3796,
+    "model_q8d-mantra": 1132
    },
    "decoder_nodes": 200,
    "pad_id": 0
@@ -72,41 +72,21 @@
   },
   "onnxruntime-web": {
    "ok": true,
-   "stdout": "sutra 33 chars 2.4 s audio 3174 ms\nsutra 50 chars 3.2 s audio 4197 ms\ncommentary 84 chars 5.2 s audio 6862 ms\ncommentary 1 chars 0.0 s audio 35 ms\ndoha 36 chars 2.4 s audio 3136 ms\ndoha 1 chars 0.0 s audio 34 ms\nmantra 7 chars 0.3 s audio 406 ms\nmantra 20 chars 1.9 s audio 2463 ms\n"
+   "stdout": "sutra 33 chars 2.4 s audio 4766 ms\nsutra 50 chars 3.1 s audio 6197 ms\ncommentary 84 chars 5.2 s audio 10144 ms\ncommentary 1 chars 0.1 s audio 139 ms\ndoha 36 chars 2.1 s audio 3994 ms\ndoha 1 chars 0.0 s audio 47 ms\nmantra 7 chars 0.3 s audio 605 ms\nmantra 20 chars 1.8 s audio 3390 ms\n"
   },
   "browser-worker": {
    "ok": true,
    "log": [
-    "q8 isolated ready 1896 ms",
-    "sutra 33 chars → 2.8 s audio in 3064 ms",
-    "commentary 84 chars → 5.3 s audio in 5691 ms",
-    "doha 36 chars → 2.9 s audio in 3203 ms",
-    "mantra 7 chars → 0.5 s audio in 471 ms",
-    "q8d isolated ready 1380 ms",
-    "sutra 33 chars → 2.5 s audio in 947 ms",
-    "commentary 84 chars → 5.5 s audio in 2058 ms",
-    "doha 36 chars → 2.2 s audio in 815 ms",
-    "mantra 7 chars → 0.5 s audio in 146 ms",
-    "fp32 isolated ready 1220 ms",
-    "sutra 33 chars → 2.5 s audio in 911 ms",
-    "commentary 84 chars → 5.2 s audio in 1919 ms",
-    "doha 36 chars → 2.4 s audio in 835 ms",
-    "mantra 7 chars → 0.5 s audio in 170 ms",
-    "q8 single ready 1859 ms",
-    "sutra 33 chars → 2.4 s audio in 2861 ms",
-    "commentary 84 chars → 5.3 s audio in 6469 ms",
-    "doha 36 chars → 2.9 s audio in 3480 ms",
-    "mantra 7 chars → 0.5 s audio in 437 ms",
-    "q8d single ready 1743 ms",
-    "sutra 33 chars → 2.6 s audio in 2463 ms",
-    "commentary 84 chars → 5.5 s audio in 5238 ms",
-    "doha 36 chars → 2.9 s audio in 2630 ms",
-    "mantra 7 chars → 0.5 s audio in 343 ms",
-    "fp32 single ready 1572 ms",
-    "sutra 33 chars → 2.8 s audio in 2604 ms",
-    "commentary 84 chars → 5.2 s audio in 4859 ms",
-    "doha 36 chars → 2.2 s audio in 1959 ms",
-    "mantra 7 chars → 0.4 s audio in 261 ms"
+    "q8d isolated ready 2332 ms",
+    "sutra 33 chars → 2.6 s audio in 1887 ms",
+    "commentary 84 chars → 5.3 s audio in 3054 ms",
+    "doha 36 chars → 2.3 s audio in 1652 ms",
+    "mantra 7 chars → 0.5 s audio in 442 ms",
+    "q8d single ready 2053 ms",
+    "sutra 33 chars → 2.5 s audio in 3320 ms",
+    "commentary 84 chars → 5.4 s audio in 7141 ms",
+    "doha 36 chars → 2.9 s audio in 3705 ms",
+    "mantra 7 chars → 0.5 s audio in 459 ms"
    ],
    "console_errors": []
   }
