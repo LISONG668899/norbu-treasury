@@ -2,7 +2,8 @@
 # 藏文朗读模型：Meta MMS 康区藏语 facebook/mms-tts-khg（VITS，16 kHz，CC-BY-NC 4.0，非商用可用）
 # 在 GitHub Actions 里运行（.github/workflows/tts-model.yml）：
 #   1. 用 PyTorch 合成 samples.json 里的经文、论典、道歌、咒语四段 → MP3（试听、对照用）
-#   2. 导出成 ONNX，并做 8 位量化（约 38 MB），读者浏览器下载后在本机合成（经文页的朗读按钮）
+#   2. 导出成 ONNX（原版 114 MB；全量化 38 MB；声码器不量化、其余量化 73 MB——浏览器里全量化的整数卷积很慢，
+#      实测 73 MB 这种与原版一样快，网站用它），读者浏览器下载后在本机合成（经文页的朗读按钮）
 #   3. 用 ONNX 再合成一遍，核对时长与 PyTorch 一致
 # 全部上传到 R2 存储桶 lotustrove-texts 的 models/mms-tts-khg/ 下，由 functions/models/[[path]].js 提供下载。
 # 结果写进 tools/tts/report.json，提交回仓库。
@@ -145,7 +146,7 @@ def _():
         'pad_id': tok('ཀ')['input_ids'][0] if info['add_blank'] else None,
         'vocab': tok.get_vocab(),
         'files': {'fp32': 'model.onnx', 'q8': 'model_q8.onnx', 'q8d': 'model_q8d.onnx'},
-        'use': os.environ.get('TTS_USE', 'q8'),
+        'use': os.environ.get('TTS_USE', 'q8d'),
         'version': time.strftime('%Y%m%d%H%M', time.gmtime()),
     }
     # 浏览器端的分词要与 Python 一致：把几段样本的 input_ids 记下来，供核对

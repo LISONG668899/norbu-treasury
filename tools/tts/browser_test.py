@@ -63,7 +63,7 @@ with sync_playwright() as p:
     out = []
     for iso in (True, False):
         ISOLATE = iso
-        for variant in ['q8', 'q8d', 'fp32']:
+        for variant in ['q8d']:
             pg.goto('http://127.0.0.1:8765/index.html?' + variant + str(iso))
             out += pg.evaluate(JS, [segs, variant])
     print(json.dumps({'log': out, 'console_errors': errs[:5]}, ensure_ascii=False))

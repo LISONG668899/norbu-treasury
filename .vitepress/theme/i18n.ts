@@ -94,7 +94,7 @@ const UI: Record<string, Record<Lang, string>> = {
   ttsRead:     { bo: 'ཀློག་འདོན།', zh: '朗读', zht: '朗讀', en: 'Read aloud' },
   ttsPause:    { bo: 'མཚམས་འཇོག', zh: '暂停', zht: '暫停', en: 'Pause' },
   ttsStop:     { bo: 'མཚམས་གཅོད།', zh: '停止朗读', zht: '停止朗讀', en: 'Stop' },
-  ttsLoading:  { bo: 'ཀློག་འདོན་གྱི་མ་ལག་ཕབ་ལེན་བྱེད་བཞིན་པ།', zh: '正在下载朗读模型（约 38 MB，只需一次）', zht: '正在下載朗讀模型（約 38 MB，只需一次）', en: 'Downloading the reading model (about 38 MB, first time only)' },
+  ttsLoading:  { bo: 'ཀློག་འདོན་གྱི་མ་ལག་ཕབ་ལེན་བྱེད་བཞིན་པ།', zh: '正在下载朗读模型（约 73 MB，只需一次）', zht: '正在下載朗讀模型（約 73 MB，只需一次）', en: 'Downloading the reading model (about 73 MB, first time only)' },
   ttsError:    { bo: 'ཀློག་འདོན་ལ་སྐྱོན་བྱུང་། ཅུང་ཙམ་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་རོགས།', zh: '朗读出错，请稍后再试', zht: '朗讀出錯，請稍後再試', en: 'Read-aloud failed — please try again later' },
   savedTitle:  { bo: 'ཉར་ཚགས་བྱས་པའི་དཔེ་ཆ།', zh: '我的收藏', zht: '我的收藏', en: 'My saved texts' },
   mtBtn:       { bo: 'AI ཡིག་སྒྱུར།', zh: 'AI 翻译', zht: 'AI 翻譯', en: 'AI translation' },
