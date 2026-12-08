@@ -168,5 +168,13 @@ def _():
     return {'stdout': r.stdout[-1500:]}
 
 
+@step('browser-worker')
+def _():
+    r = subprocess.run([sys.executable, str(HERE / 'browser_test.py')], capture_output=True, text=True, timeout=900)
+    if r.returncode != 0:
+        raise RuntimeError(r.stdout[-1500:] + r.stderr[-2500:])
+    return json.loads(r.stdout.strip().splitlines()[-1])
+
+
 (HERE / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=1), 'utf-8')
 print('done')

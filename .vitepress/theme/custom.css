@@ -977,6 +977,41 @@ html[lang="en"] .pk-item-name { letter-spacing: .01em; }
 .pk-size-val { font-family: var(--font-ui); font-size: 12px; color: var(--pk-ink-3); }
 @media print { .pk-size { display: none; } }
 
+/* ---- 经文页右下角：藏文朗读按钮（ReadAloud.vue），在字号按钮左边 ---- */
+.pk-tts {
+  position: fixed;
+  z-index: 60;
+  right: calc(max(14px, env(safe-area-inset-right, 0px)) + 54px);
+  bottom: calc(var(--bottom-h) + 14px);
+  display: flex; align-items: center; gap: 8px;
+}
+.pk-tts-btn {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px;
+  border: 0; border-radius: 50%;
+  background: var(--pk-ctl);
+  color: var(--pk-ink-2);
+  box-shadow: var(--pk-float);
+  opacity: .92;
+  cursor: pointer;
+}
+.pk-tts-stop { width: 36px; height: 36px; }
+.pk-tts.playing .pk-tts-main, .pk-tts.paused .pk-tts-main { color: var(--pk-accent, var(--pk-gold-ink)); }
+.pk-tts-ring { position: absolute; inset: 0; }
+.pk-tts-pct { font-family: var(--font-ui); font-size: 10px; color: var(--pk-ink-3); }
+.pk-tts-note {
+  position: absolute; right: 0; bottom: 52px; white-space: nowrap;
+  padding: 6px 10px; border-radius: 8px;
+  background: var(--pk-ctl); color: var(--pk-ink-2); box-shadow: var(--pk-float);
+  font-family: var(--font-ui); font-size: 13px;
+}
+/* 正在念的句子：淡淡的底色（支持 Highlight API 的浏览器标出一句，其他浏览器标出整段） */
+::highlight(pk-tts) { background-color: rgba(95, 127, 140, .18); }
+.rz-text .pk-tts-cur { background-color: rgba(95, 127, 140, .10); border-radius: 4px; }
+html.dark ::highlight(pk-tts) { background-color: rgba(169, 200, 214, .18); }
+@media print { .pk-tts { display: none; } }
+
 /* ---- 左下角返回键（BackButton.vue），与右下角的字号按钮同一样式 ---- */
 .pk-back {
   position: fixed;

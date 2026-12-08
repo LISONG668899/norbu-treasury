@@ -11,6 +11,7 @@ import { data as pages } from '../catalog.data.mts'
 
 import SearchInline from './SearchInline.vue'
 import ReadSize from './ReadSize.vue'
+import ReadAloud from './ReadAloud.vue'
 import BackButton from './BackButton.vue'
 import { isTextPath, textTitle } from '../textmode'
 
@@ -147,6 +148,7 @@ function onLang(v: Lang) {
       <span>{{ savedNow ? t('unsave') : t('save') }}</span>
     </button>
     <ReadSize />
+    <ReadAloud />
   </div>
   <BackButton />
 

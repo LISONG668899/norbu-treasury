@@ -48,6 +48,7 @@ jobs:
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q "transformers>=4.40,<4.50" onnx onnxruntime soundfile boto3 numpy
           npm install --no-save --prefix tools/tts onnxruntime-web@1.20.1
+          pip install -q playwright && python -m playwright install --with-deps chromium
       - name: 生成模型
         run: python tools/tts/build.py
       - name: 提交结果
