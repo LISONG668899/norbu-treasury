@@ -1,5 +1,5 @@
 {
- "time": "2026-12-08 04:36:06 UTC",
+ "time": "2026-12-08 04:41:42 UTC",
  "model": "facebook/mms-tts-khg",
  "steps": {
   "pytorch": {
@@ -27,51 +27,71 @@
    "ok": true,
    "files": {
     "model": "models/mms-tts-khg/samples/onnx-model-sutra.mp3",
-    "model_q8": "models/mms-tts-khg/samples/onnx-model_q8-sutra.mp3"
+    "model_q8": "models/mms-tts-khg/samples/onnx-model_q8-sutra.mp3",
+    "model_q8d": "models/mms-tts-khg/samples/onnx-model_q8d-sutra.mp3"
    },
    "sizes_mb": {
     "model.onnx": 114.3,
-    "model_q8.onnx": 38.4
+    "model_q8.onnx": 38.4,
+    "model_q8d.onnx": 73.2
    },
    "seconds": {
-    "model-sutra": 34.7,
-    "model-commentary": 25.4,
-    "model-doha": 20.7,
+    "model-sutra": 36.1,
+    "model-commentary": 26.5,
+    "model-doha": 19.2,
     "model-mantra": 5.6,
-    "model_q8-sutra": 36.8,
-    "model_q8-commentary": 28.4,
-    "model_q8-doha": 20.0,
-    "model_q8-mantra": 5.5
+    "model_q8-sutra": 35.3,
+    "model_q8-commentary": 26.4,
+    "model_q8-doha": 20.1,
+    "model_q8-mantra": 5.3,
+    "model_q8d-sutra": 33.7,
+    "model_q8d-commentary": 26.4,
+    "model_q8d-doha": 19.1,
+    "model_q8d-mantra": 5.5
    },
    "ms": {
-    "model-sutra": 6566,
-    "model-commentary": 4712,
-    "model-doha": 3749,
-    "model-mantra": 1115,
-    "model_q8-sutra": 15468,
-    "model_q8-commentary": 11441,
-    "model_q8-doha": 7873,
-    "model_q8-mantra": 1984
+    "model-sutra": 6543,
+    "model-commentary": 4642,
+    "model-doha": 3317,
+    "model-mantra": 927,
+    "model_q8-sutra": 9081,
+    "model_q8-commentary": 6150,
+    "model_q8-doha": 4539,
+    "model_q8-mantra": 1048,
+    "model_q8d-sutra": 6097,
+    "model_q8d-commentary": 4647,
+    "model_q8d-doha": 3355,
+    "model_q8d-mantra": 926
    },
+   "decoder_nodes": 200,
    "pad_id": 0
   },
   "js-tokenizer": {
-   "ok": false,
-   "error": "RuntimeError('50,0,0,0,50,0,47,0,39,0,13,0,50,0,27,0,15,0,50,0,5,0,48,0,15,0,53,0,50,0,3,0,2,0,15,0,50,0,6,0,25,0,13,0,53,0,50,0,40,0,13,0,36,0,50,0,53,0,38,0,25,0,50,0,17,0\\n py 0,54,0,15,0,50,0,16,0,9,0,36,0,50,0,36,0,39,0,30,0,25,0,50,0,5,0,15,0,53,0,50,0,47,0,36,0,33,0,2,0,47,0,50,0,40,0,53,0,50,0,0,0,15,0,50,0,5,0,20,0,13,0,50,0,47,0,42,0,15,0,17,0,4,0,30,0,50,0,16,0,50,0,5,0,20,0,13,0,50,0,47,0,53,0,50,0,36,0,24,0,50,0,36,0,39,0,47,0,53,0,50,0,36,0,38,0,0,0,53,0,50,0,53,0,30,0,50,0,42,0,5,0,2,0,30,0,36,0,17,0,6,0,52,0,50,0,16,0,9,0,36,0,50,0,36,0,33,0,2,0,16,0,50,0,40,0,13,0,53,0,50,0,0,0,6,0,42,0,50,0,47,0,53,0,38,0,30,0,27,0,50,0,53,0,38,0,25,0,50,0,47,0,50,0,20,0,25,0,50,0,17,0,5,0,37,0,15,0,5,0,50,0,48,0,15,0,6,0,50,0,27,0,50,0,20,0,25,0,50,0,36,0,38,0,0,0,50,0,40,0,50,0,53,0,38,0,50,0,51,0,13,0,5,0,53,0,50,0,47,0,2,0,52,0,6,0,17,0,54,0,15,0,50,0,16,0,9,0,36,0,50,0,36,0,41,0,13,0,25,0,53,0,50,0,40,0,53,0,50,0,47,0,18,0,39,0,13,0,5,0,50,0,27,0,53,0,50,0,47,0,16,0,9,0,53,0,50,0,40,0,50,0,20,0,15,0,53,0,17,0,0,0,36,0,50,0,0,0,52,0,50,0,5,0,37,0,15,0,5,0,50,0,48,0,15,0,6,0,50,0,5,0,48,0,15,0,53,0,50,0,53,0,30,0,50,0,53,0,38,0,25,0,50,0,47,0,50,0,16,0,9,0,36,0,17,0,6,0,52,0,50,0,16,0,50,0,47,0,16,0,9,0,50,0,47,0,2,0,50,0,16,0,9,0,50,0,47,0,2,0,52,0,6,0,50,0,5,0,48,0,15,0,53,0,50,0,0,0,52,0,6,0,50,0,16,0,17,0,3,0,2,0,52,0,50,0,0,0,50,0,47,0,39,0,13,0,50,0,27,0,15,0,50,0,5,0,48,0,15,0,53,0,50,0,3,0,2,0,15,0,50,0,6,0,25,0,13,0,53,0,50,0,40,0,13,0,36,0,50,0,53,0,38,0,25,0,50,0\\nmantra same\\n')",
-   "trace": "Traceback (most recent call last):\n  File \"/home/runner/work/norbu-treasury/norbu-treasury/tools/tts/build.py\", line 46, in deco\n    report['steps'][name] = {'ok': True, **(f() or {})}\n                                            ^^^\n  File \"/home/runner/work/norbu-treasury/norbu-treasury/tools/tts/build.py\", line 157, in _\n    raise RuntimeError(r.stdout[-1500:] + r.stderr[-1500:])\nRuntimeError: 50,0,0,0,50,0,47,0,39,0,13,0,50,0,27,0,15,0,50,0,5,0,48,0,15,0,53,0,50,0,3,0,2,0,15,0,50,0,6,0,25,0,13,0,53,0,50,0,40,0,13,0,36,0,50,0,53,0,38,0,25,0,50,0,17,0\n py 0,54,0,15,0,50,0,16,0,9,0,36,0,50,0,36,0,39,0,30,0,25,0,50,0,5,0,15,0,53,0,50,0,47,0,36,0,33,0,2,0,47,0,50,0,40,0,53,0,50,0,0,0,15,0,50,0,5,0,20,0,13,0,50,0,47,0,42,0,15,0,17,0,4,0,30,0,50,0,16,0,50,0,5,0,20,0,13,0,50,0,47,0,53,0,50,0,36,0,24,0,50,0,36,0,39,0,47,0,53,0,50,0,36,0,38,0,0,0,53,0,50,0,53,0,30,0,50,0,42,0,5,0,2,0,30,0,36,0,17,0,6,0,52,0,50,0,16,0,9,0,36,0,50,0,36,0,33,0,2,0,16,0,50,0,40,0,13,0,53,0,50,0,0,0,6,0,42,0,50,0,47,0,53,0,38,0,30,0,27,0,50,0,53,0,38,0,25,0,50,0,47,0,50,0,20,0,25,0,50,0,17,0,5,0,37,0,15,0,5,0,50,0,48,0,15,0,6,0,50,0,27,0,50,0,20,0,25,0,50,0,36,0,38,0,0,0,50,0,40,0,50,0,53,0,38,0,50,0,51,0,13,0,5,0,53,0,50,0,47,0,2,0,52,0,6,0,17,0,54,0,15,0,50,0,16,0,9,0,36,0,50,0,36,0,41,0,13,0,25,0,53,0,50,0,40,0,53,0,50,0,47,0,18,0,39,0,13,0,5,0,50,0,27,0,53,0,50,0,47,0,16,0,9,0,53,0,50,0,40,0,50,0,20,0,15,0,53,0,17,0,0,0,36,0,50,0,0,0,52,0,50,0,5,0,37,0,15,0,5,0,50,0,48,0,15,0,6,0,50,0,5,0,48,0,15,0,53,0,50,0,53,0,30,0,50,0,53,0,38,0,25,0,50,0,47,0,50,0,16,0,9,0,36,0,17,0,6,0,52,0,50,0,16,0,50,0,47,0,16,0,9,0,50,0,47,0,2,0,50,0,16,0,9,0,50,0,47,0,2,0,52,0,6,0,50,0,5,0,48,0,15,0,53,0,50,0,0,0,52,0,6,0,50,0,16,0,17,0,3,0,2,0,52,0,50,0,0,0,50,0,47,0,39,0,13,0,50,0,27,0,15,0,50,0,5,0,48,0,15,0,53,0,50,0,3,0,2,0,15,0,50,0,6,0,25,0,13,0,53,0,50,0,40,0,13,0,36,0,50,0,53,0,38,0,25,0,50,0\nmantra same\n\n"
+   "ok": true,
+   "stdout": "sutra same\ncommentary same\ndoha same\nmantra same\n"
   },
   "onnxruntime-web": {
    "ok": true,
-   "stdout": "sutra 33 chars 2.5 s audio 5634 ms\nsutra 50 chars 3.6 s audio 7733 ms\ncommentary 84 chars 5.1 s audio 11040 ms\ncommentary 1 chars 0.0 s audio 57 ms\ndoha 36 chars 2.6 s audio 5550 ms\ndoha 1 chars 0.1 s audio 152 ms\nmantra 7 chars 0.4 s audio 771 ms\nmantra 20 chars 1.8 s audio 3882 ms\n"
+   "stdout": "sutra 33 chars 2.5 s audio 5491 ms\nsutra 50 chars 3.1 s audio 6699 ms\ncommentary 84 chars 5.2 s audio 11032 ms\ncommentary 1 chars 0.0 s audio 57 ms\ndoha 36 chars 2.5 s audio 5241 ms\ndoha 1 chars 0.0 s audio 53 ms\nmantra 7 chars 0.3 s audio 686 ms\nmantra 20 chars 1.8 s audio 3834 ms\n"
   },
   "browser-worker": {
    "ok": true,
    "log": [
-    "ready 3037 ms",
-    "sutra 33 chars → 2.5 s audio in 5116 ms",
-    "commentary 84 chars → 5.4 s audio in 10721 ms",
-    "doha 36 chars → 2.7 s audio in 5004 ms",
-    "mantra 7 chars → 0.5 s audio in 618 ms"
+    "q8 ready 2832 ms",
+    "sutra 33 chars → 2.6 s audio in 5040 ms",
+    "commentary 84 chars → 5.4 s audio in 10427 ms",
+    "doha 36 chars → 2.1 s audio in 3863 ms",
+    "mantra 7 chars → 0.5 s audio in 635 ms",
+    "q8d ready 2606 ms",
+    "sutra 33 chars → 2.8 s audio in 3880 ms",
+    "commentary 84 chars → 5.1 s audio in 6966 ms",
+    "doha 36 chars → 2.6 s audio in 3356 ms",
+    "mantra 7 chars → 0.5 s audio in 436 ms",
+    "fp32 ready 2283 ms",
+    "sutra 33 chars → 2.5 s audio in 3331 ms",
+    "commentary 84 chars → 5.3 s audio in 7124 ms",
+    "doha 36 chars → 2.3 s audio in 3008 ms",
+    "mantra 7 chars → 0.5 s audio in 474 ms"
    ],
    "console_errors": []
   }
