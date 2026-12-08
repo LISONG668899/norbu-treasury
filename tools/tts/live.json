@@ -1,6 +1,6 @@
 {
  "url": "https://www.lotustrove.org/t/dpe-tshogs/druk-chos-mdzod/ka/01",
- "time": "2026-12-08 05:13:51 UTC",
+ "time": "2026-12-08 05:17:21 UTC",
  "status": 200,
  "headers": {
   "cross-origin-embedder-policy": "credentialless",
@@ -13,7 +13,7 @@
    "pk-tts loading"
   ],
   [
-   20.2,
+   13.7,
    "pk-tts playing"
   ]
  ],
@@ -21,6 +21,6 @@
   "cls": "pk-tts playing",
   "highlight": "ཚོགས་གཉིས་གསེར་གྱི་ཁམས་ལས་རང་བྱུང་རྫོགས་པའི་སངས་རྒྱས་ལྟེ་བ་ནས། །"
  },
- "second_start_s": 12.5,
+ "second_start_s": 9.7,
  "console": []
 }
