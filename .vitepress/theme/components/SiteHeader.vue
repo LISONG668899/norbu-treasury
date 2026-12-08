@@ -37,9 +37,10 @@ const title = computed(() => isR2Text.value ? textTitle.value : String(frontmatt
 // 从第二层开始全部只用藏文，切换语言不改变；只有界面页（关于、收藏、词典、留言）随语言显示。
 const parentItem = computed(() => {
   const me = rootPathOf(route.path).replace(/index\.html$/, '')
-  for (const p of Object.values(pages)) {
+  for (const [k, p] of Object.entries(pages)) {
     const hit = (p.items || []).find((x) => x.link === me)
-    if (hit) return hit
+    // 首页八大类的译名只在首页用；下一层写了 i18n 的（如各部文集名）页眉也随语言
+    if (hit) return k === '/' ? { ...hit, i18n: undefined } : hit
   }
   return undefined
 })
@@ -47,7 +48,7 @@ const isUi = computed(() => frontmatter.value.ui_page === true)
 const pageTitle = computed(() => {
   if (isR2Text.value) return textTitle.value
   if (isUi.value) return name(String(frontmatter.value.title_bo || title.value), frontmatter.value.title_i18n)
-  return parentItem.value ? parentItem.value.title : String(frontmatter.value.title_bo || title.value)
+  return parentItem.value ? name(parentItem.value.title, parentItem.value.i18n) : String(frontmatter.value.title_bo || title.value)
 })
 const path = computed(() => (isR2Text.value ? rootPathOf(route.path) : route.path))
 const homeLink = computed(() => withBase(localePath(lang.value, '/')))

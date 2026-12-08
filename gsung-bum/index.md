@@ -6,6 +6,13 @@ title: གསུང་འབུམ་སྣ་ཚོགས་ཀྱི་སྐ�
 catalog:
   style: grid
   slots: 38
+  items:
+    - title: ཀུན་མཁྱེན་པདྨ་དཀར་པོའི་གསུང་འབུམ།
+      link: /gsung-bum/padma-dkar-po/
+      i18n: { zh: 遍知·白玛嘎波全集, zht: 遍知·白瑪嘎波全集, en: "Collected Works of Kunkhyen Pema Karpo" }
+    - title: མཁས་དབང་སངས་རྒྱས་རྡོ་རྗེའི་གསུང་འབུམ།
+      link: /gsung-bum/sangs-rgyas-rdo-rje/
+      i18n: { zh: 智者桑杰多吉全集, zht: 智者桑傑多吉全集, en: "Collected Works of Khewang Sangye Dorje" }
 # 原来的经龛（函号）清单先保留在这里，内容确定后再挪到下一层
 shrines:
   items:
