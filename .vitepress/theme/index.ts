@@ -11,7 +11,7 @@ import DictSearch from './components/DictSearch.vue'
 import SavedList from './components/SavedList.vue'
 import MessageForm from './components/MessageForm.vue'
 import MediaImage from './components/MediaImage.vue'
-// 字体：藏文用却嘉体 PK Chogyal（缺字时由 Noto Serif Tibetan Web 补）；中文、英文与竹巴噶举网站相同（Inter + 系统黑体：苹方 / 微软雅黑），见 custom.css
+// 字体：藏文用自带的 Noto Serif Tibetan Web；中文、英文与竹巴噶举网站相同（Inter + 系统黑体：苹方 / 微软雅黑），见 custom.css
 import './custom.css'
 
 export default {
