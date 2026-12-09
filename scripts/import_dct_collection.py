@@ -29,16 +29,18 @@ def fix_title(md, title):
     paras = re.findall(r'<p class="bo">(.*?)</p>\n\n', body)
     joined = ''
     for k, para in enumerate(paras[:3]):
-        if '<' in para: break
-        joined += para
+        cut = para.find('<')                     # 篇题后面紧接小字等标签：只看标签之前的部分
+        joined += para if cut < 0 else para[:cut]
         m = re.match(r'(.{0,400}?' + END2 + r')(.*)$', joined)
         if m:
-            head, rest = m.group(1).strip(), m.group(2).strip()
+            head, rest = m.group(1).strip(), m.group(2).strip() + ('' if cut < 0 else ' ' + para[cut:])
+            rest = rest.strip()
             new = re.sub(r'title: .*', 'title: ' + P.short_title(head), fm, count=1)
             tail = body
             for q in paras[:k + 1]: tail = tail.replace(f'<p class="bo">{q}</p>\n\n', '', 1)
             if rest: tail = f'<p class="bo">{rest}</p>\n\n' + tail
             return P.short_title(head), new + '---\n\n' + f'<h1 class="rz-t-title">{head}</h1>\n\n' + tail
+        if cut >= 0: break
     # 仍然没有：目录里用正文第一句（到第一个“།”，最多六十字）作篇名
     if paras:
         plain = re.sub(r'<[^>]+>', '', paras[0])

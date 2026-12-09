@@ -22,6 +22,21 @@ catalog:
     - title: སྒམ་པོ་པའི་གསུང་འབུམ།
       link: /gsung-bum/gampopa/
       i18n: { zh: 冈波巴文集, zht: 岡波巴文集, en: "Collected Works of Gampopa" }
+    - title: ཕག་མོ་གྲུ་པའི་གསུང་འབུམ།
+      link: /gsung-bum/phag-mo-gru-pa/
+      i18n: { zh: 帕摩竹巴全集, zht: 帕摩竹巴全集, en: "Collected Works of Phagmo Drupa" }
+    - title: རྒྱལ་དབང་ཆོས་རྗེའི་གསུང་འབུམ།
+      link: /gsung-bum/rgyal-dbang-chos-rje/
+      i18n: { zh: 嘉旺求杰全集, zht: 嘉旺求傑全集, en: "Collected Works of Gyalwang Choje" }
+    - title: ལོ་རས་པའི་གསུང་འབུམ།
+      link: /gsung-bum/lo-ras-pa/
+      i18n: { zh: 洛热巴全集, zht: 洛熱巴全集, en: "Collected Works of Lorepa" }
+    - title: རྒོད་ཚང་པའི་གསུང་འབུམ།
+      link: /gsung-bum/rgod-tshang-pa/
+      i18n: { zh: 郭仓巴全集, zht: 郭倉巴全集, en: "Collected Works of Gotsangpa" }
+    - title: འབའ་ར་བའི་གསུང་འབུམ།
+      link: /gsung-bum/ba-ra-ba/
+      i18n: { zh: 巴然瓦全集, zht: 巴然瓦全集, en: "Collected Works of Barawa" }
     - title: ཀུན་མཁྱེན་པདྨ་དཀར་པོའི་གསུང་འབུམ།
       link: /gsung-bum/padma-dkar-po/
       i18n: { zh: 遍知·白玛嘎波全集, zht: 遍知·白瑪嘎波全集, en: "Collected Works of Kunkhyen Pema Karpo" }
