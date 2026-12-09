@@ -7,6 +7,21 @@ catalog:
   style: grid
   slots: 38
   items:
+    - title: ཏཻ་ལོ་པའི་གསུང་འབུམ།
+      link: /gsung-bum/tilopa/
+      i18n: { zh: 帝洛巴文集, zht: 帝洛巴文集, en: "Collected Works of Tilopa" }
+    - title: ནཱ་རོ་པའི་གསུང་འབུམ།
+      link: /gsung-bum/naropa/
+      i18n: { zh: 那洛巴文集, zht: 那洛巴文集, en: "Collected Works of Naropa" }
+    - title: མར་པ་ལོ་ཙཱའི་གསུང་འབུམ།
+      link: /gsung-bum/marpa/
+      i18n: { zh: 玛尔巴文集, zht: 瑪爾巴文集, en: "Collected Works of Marpa" }
+    - title: རྗེ་བཙུན་མི་ལ་རས་པའི་གསུང་འབུམ།
+      link: /gsung-bum/milarepa/
+      i18n: { zh: 密勒日巴文集, zht: 密勒日巴文集, en: "Collected Works of Milarepa" }
+    - title: སྒམ་པོ་པའི་གསུང་འབུམ།
+      link: /gsung-bum/gampopa/
+      i18n: { zh: 冈波巴文集, zht: 岡波巴文集, en: "Collected Works of Gampopa" }
     - title: ཀུན་མཁྱེན་པདྨ་དཀར་པོའི་གསུང་འབུམ།
       link: /gsung-bum/padma-dkar-po/
       i18n: { zh: 遍知·白玛嘎波全集, zht: 遍知·白瑪嘎波全集, en: "Collected Works of Kunkhyen Pema Karpo" }

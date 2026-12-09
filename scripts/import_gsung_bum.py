@@ -76,7 +76,7 @@ def parse(text, fallback):
             break
     title = head or fallback
     short = re.sub(r'^[༄༅།༎\s]+', '', title)
-    short = re.sub(r'\s*(?:[ཞཅཤ]ེས་བྱ་བ(?:་|\s)?)?བཞུགས(?:་སོ)?[།༎ ]*$', '', short).strip()
+    short = re.sub(r'\s*(?:[ཞཅཤ]ེས་བྱ་བ(?:་|\s)?)?བཞུགས(?:་སོ|ོ|་སྷོ|་སོྷ)?[།༎ ]*$', '', short).strip()
     short = re.sub(r'[།༎ ]+$', '', short)
     short = re.sub(r'(?<!ང)་$', '', short)
     short = re.sub(r'\s+', ' ', short)
