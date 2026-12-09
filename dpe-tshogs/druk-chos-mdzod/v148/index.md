@@ -1,0 +1,11 @@
+---
+layout: page
+title: སོ
+# 第 148 函：清单存放在 R2，来自 texts/dpe-tshogs/druk-chos-mdzod/v148/
+search: false
+catalog:
+  style: list
+  texts: dpe-tshogs/druk-chos-mdzod/v148
+---
+
+<Catalog />

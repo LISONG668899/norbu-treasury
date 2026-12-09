@@ -1,0 +1,11 @@
+---
+layout: page
+title: རི
+# 第 55 函：清单存放在 R2，来自 texts/dpe-tshogs/druk-chos-mdzod/v055/
+search: false
+catalog:
+  style: list
+  texts: dpe-tshogs/druk-chos-mdzod/v055
+---
+
+<Catalog />
