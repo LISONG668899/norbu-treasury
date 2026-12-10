@@ -79,6 +79,24 @@ const UI: Record<string, Record<Lang, string>> = {
   searchHint:  { bo: 'འཚོལ།', zh: '搜索', zht: '搜尋', en: 'Search' },   // 搜索框左侧的提示字：简短
   searching:   { bo: 'འཚོལ་བཞིན་པ། …', zh: '正在搜索…', zht: '正在搜尋…', en: 'Searching…' },
   noResult:    { bo: 'འཚོལ་འབྲས་མ་རྙེད།', zh: '没有找到', zht: '沒有找到', en: 'No results' },
+  // 全文检索（search/ 页与搜索框）。{m} = 出现次数，{n} = 篇数
+  ftRow:       { bo: 'དྲ་ཚིགས་ཡོངས། ཐེངས་ {m} · དཔེ་ཆ་ {n}', zh: '全站：{m} 处 · {n} 篇', zht: '全站：{m} 處 · {n} 篇', en: 'Whole site: {m} hits in {n} texts' },
+  ftRowIn:     { bo: '{s} ཐེངས་ {m} · དཔེ་ཆ་ {n}', zh: '{s}：{m} 处 · {n} 篇', zht: '{s}：{m} 處 · {n} 篇', en: '{s}: {m} hits in {n} texts' },
+  ftTotal:     { bo: 'ཡིག་ཆ་ཡོངས་ནས་ཐེངས་ {m} རྙེད། དཔེ་ཆ་ {n} ནང་དུ་ཡོད།', zh: '全站共 {m} 处，见于 {n} 篇', zht: '全站共 {m} 處，見於 {n} 篇', en: '{m} occurrences in {n} texts' },
+  ftScoped:    { bo: 'འདེམས་ཁོངས་ནང་ཐེངས་ {m} རྙེད། དཔེ་ཆ་ {n} ནང་དུ་ཡོད།', zh: '所选范围内共 {m} 处，见于 {n} 篇', zht: '所選範圍內共 {m} 處，見於 {n} 篇', en: '{m} occurrences in {n} texts within the selected scope' },
+  ftTimes:     { bo: 'ཐེངས་ {n}', zh: '{n} 处', zht: '{n} 處', en: '{n}×' },
+  ftHint:      { bo: 'གོང་གི་འཚོལ་སྒྲོམ་དུ་བོད་ཡིག་གི་ཚིག་འབྲི་རོགས།', zh: '在上方搜索框输入藏文关键词', zht: '在上方搜尋框輸入藏文關鍵詞', en: 'Type a Tibetan keyword in the search box above' },
+  ftMore:      { bo: 'དེ་ལས་མང་བ་སྟོན།', zh: '显示更多', zht: '顯示更多', en: 'Show more' },
+  scope:       { bo: 'འཚོལ་ཁོངས།', zh: '搜索范围', zht: '搜尋範圍', en: 'Scope' },
+  scopeAll:    { bo: 'ཚང་མ།', zh: '全部', zht: '全部', en: 'Everything' },
+  scopeSome:   { bo: '{n} བདམས།', zh: '已选 {n} 项', zht: '已選 {n} 項', en: '{n} selected' },
+  scopeSelAll: { bo: 'ཚང་མ་འདེམས།', zh: '全选', zht: '全選', en: 'Select all' },
+  scopeNone:   { bo: 'གང་ཡང་མི་འདེམས།', zh: '全不选', zht: '全不選', en: 'Select none' },
+  scopeDone:   { bo: 'ཚར།', zh: '完成', zht: '完成', en: 'Done' },
+  scopeEmpty:  { bo: 'འཚོལ་ཁོངས་གང་ཡང་མ་བདམས།', zh: '还没有选任何范围', zht: '還沒有選任何範圍', en: 'Nothing is selected' },
+  hlClose:     { bo: 'མཚོན་རྟགས་སྦས།', zh: '取消标记', zht: '取消標記', en: 'Clear highlights' },
+  hlPrev:      { bo: 'སྔ་མ།', zh: '上一处', zht: '上一處', en: 'Previous' },
+  hlNext:      { bo: 'རྗེས་མ།', zh: '下一处', zht: '下一處', en: 'Next' },
   clear:       { bo: 'གསལ་བ།', zh: '清除', zht: '清除', en: 'Clear' },
   empty:       { bo: 'ཡིག་ཆ་རྗེས་སུ་འགོད་རྒྱུ།', zh: '内容即将上线', zht: '內容即將上線', en: 'Coming soon' },
   loading:     { bo: 'ཁ་ཕྱེ་བཞིན་པ། …', zh: '正在打开…', zht: '正在打開…', en: 'Opening…' },
@@ -161,9 +179,13 @@ export function useI18n() {
     if (l) return l
     return frontmatter.value.text === true || isTextPath(route.path) ? pref.value : 'bo'
   })
-  const t = (key: string) => {
+  const t = (key: string, vars?: Record<string, string | number>) => {
     const e = UI[key]
-    return e ? e[lang.value] || e.bo : key
+    let s = e ? e[lang.value] || e.bo : key
+    // 藏文界面里的数字用藏文数字
+    const num = (v: string | number) => (lang.value === 'bo' ? String(v).replace(/\d/g, (d) => '༠༡༢༣༤༥༦༧༨༩'[+d]) : String(v))
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, k === 's' ? String(v) : num(v))
+    return s
   }
   const name = (bo: string, i18n?: Partial<Record<Lang, string>>) => pick(i18n, lang.value) || bo
   return { lang, t, name }

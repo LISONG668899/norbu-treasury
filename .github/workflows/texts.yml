@@ -10,7 +10,7 @@ name: 上传经文到 R2
 on:
   push:
     branches: [main]
-    paths: ['texts/**', 'scripts/texts.mjs', '.github/workflows/texts.yml']
+    paths: ['texts/**', 'scripts/texts.mjs', 'scripts/search-index.mjs', '.github/workflows/texts.yml']
   workflow_dispatch:
 
 concurrency:
@@ -55,9 +55,15 @@ jobs:
             echo '{}' > .r2-old.json
           fi
 
-      - name: 生成经文并与上次比对
+      - name: 取出上次的全文检索文章表（沿用文章编号，只重传有变动的索引分片）
+        run: |
+          aws s3 cp "s3://$BUCKET/search/docs.json" .r2-docs-old.json --endpoint-url "$R2" --only-show-errors || echo '[]' > .r2-docs-old.json
+
+      - name: 生成经文、全文检索索引，并与上次比对
         env:
           CANON_DIR: _canon/docs/public/canon
+          SEARCH_DOCS_OLD: .r2-docs-old.json
+          NODE_OPTIONS: --max-old-space-size=12000
         run: node scripts/texts.mjs stage .r2-old.json
 
       - name: 上传有改动的

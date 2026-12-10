@@ -5,14 +5,27 @@
 // · 藏文按音节点切分，所有音节都要命中（分词规则在 config.mts 的 search 设置里）
 import localSearchIndex from '@localSearchIndex'
 import MiniSearch from 'minisearch'
-import { createApp, markRaw, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { dataSymbol, useData, useRouter, withBase } from 'vitepress'
+import { computed, createApp, markRaw, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { loadDocs } from '../search-engine.js'
+import { dataSymbol, useData, useRoute, useRouter, withBase } from 'vitepress'
 import { pathToFile } from 'vitepress/dist/client/app/utils.js'
-import { useI18n } from '../i18n'
+import { localePath, rootPathOf, useI18n } from '../i18n'
+import { contextNode, inScope } from '../scope'
+import { isTextPath, textKey } from '../textmode'
+import { searchAll } from '../search-engine.js'
 
 interface Hit { path: string; title: string; snippet: string }
+// 全文检索的总数（第一行“全文：共几处 · 几篇”，点它进入结果页）
+const ft = ref<{ m: number; n: number; cm: number; cn: number } | null>(null)
+// 读者打开哪里，就默认在哪里搜：所在的类 / 文集 / 函（经文页 = 所在文集）
+const route = useRoute()
+const ctx = computed(() => {
+  const p = route.path
+  return isTextPath(p) ? contextNode('', textKey(p)) : contextNode(rootPathOf(p))
+})
+const ftBusy = ref(false)
 
-const { t, lang } = useI18n()
+const { t, lang, name: tr } = useI18n()
 // 藏文字形上下伸展大，输入框里的藏文需要单独对齐（见 custom.css .pk-search-input.is-bo）
 const hasBo = (s: string) => /[\u0F00-\u0FFF]/.test(s)
 const vpData = useData()
@@ -94,6 +107,16 @@ async function run() {
   if (!query) { hits.value = []; done.value = false; return }
   open.value = true
   busy.value = true
+  ft.value = null
+  ftBusy.value = true
+  Promise.all([searchAll(query), loadDocs()]).then(([r, docs]) => {
+    if (my !== runId) return
+    const c = ctx.value
+    const sel = new Set(c ? c.leaves : [])
+    const mine = c ? r.hits.filter((h) => docs[h.id] && inScope(sel, docs[h.id][0])) : r.hits
+    ft.value = { m: r.total, n: r.hits.length, cm: mine.reduce((a, h) => a + h.n, 0), cn: mine.length }
+    ftBusy.value = false
+  }).catch(() => { if (my === runId) ftBusy.value = false })
   const idx = await getIndex()
   if (my !== runId) return
   const seen = new Set<string>()
@@ -133,10 +156,28 @@ watch(q, () => {
   if (!q.value.trim()) { hits.value = []; done.value = false; return }
   if (!composing) timer = setTimeout(run, 500)
 })
+// 回车 / 搜索键：直接进入全文搜索结果页
 function onEnter() {
   clearTimeout(timer)
-  run()
-  input.value?.blur()          // 手机上收起键盘，结果完整露出来
+  input.value?.blur()          // 手机上收起键盘
+  if (q.value.trim()) goFull()
+}
+const ctxName = computed(() => (ctx.value ? tr(ctx.value.title, ctx.value.i18n) : ''))
+function fullUrl(scoped: boolean) {
+  const path = withBase(localePath(lang.value, '/search/'))
+  return path + '?q=' + encodeURIComponent(q.value.trim()) + (scoped && ctx.value ? '&s=' + encodeURIComponent(ctx.value.id) : '')
+}
+// scoped：在当前所在的部分里搜（默认，回车也是这样）；false = 全站
+function goFull(scoped = true) {
+  open.value = false
+  const path = withBase(localePath(lang.value, '/search/'))
+  const url = fullUrl(scoped)
+  if (location.pathname.replace(/(index)?\.html$/, '') === path) {
+    history.pushState(history.state, '', url)
+    window.dispatchEvent(new Event('pk-search'))
+  } else {
+    router.go(url)
+  }
 }
 function clear() {
   q.value = ''
@@ -204,8 +245,17 @@ onBeforeUnmount(() => {
     </form>
 
     <div v-if="open && q.trim() && (busy || done)" class="pk-search-panel">
-      <p v-if="busy && !hits.length" class="pk-search-status">{{ t('searching') }}</p>
-      <p v-else-if="done && !hits.length" class="pk-search-status">{{ t('noResult') }}</p>
+      <a v-if="ctx" class="pk-search-ft" :href="fullUrl(true)" @click.prevent="goFull(true)">
+        <span v-if="ftBusy">{{ t('searching') }}</span>
+        <span v-else-if="ft">{{ t('ftRowIn', { s: ctxName, m: ft.cm, n: ft.cn }) }}</span>
+        <span class="pk-search-ft-go" aria-hidden="true">›</span>
+      </a>
+      <a class="pk-search-ft" :class="{ 'is-sub': ctx }" :href="fullUrl(false)" @click.prevent="goFull(false)">
+        <span v-if="ftBusy && !ctx">{{ t('searching') }}</span>
+        <span v-else-if="ft">{{ t('ftRow', { m: ft.m, n: ft.n }) }}</span>
+        <span class="pk-search-ft-go" aria-hidden="true">›</span>
+      </a>
+      <p v-if="busy && !hits.length && !ft" class="pk-search-status">{{ t('searching') }}</p>
       <a
         v-for="h in hits"
         :key="h.path"

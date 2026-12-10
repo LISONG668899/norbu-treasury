@@ -21,6 +21,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { SearchIndex } from './search-index.mjs'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const SRC = path.join(ROOT, 'texts')
@@ -165,8 +166,13 @@ function* sourceItems() {
 function* build() {
   const lists = {}
   const titles = []
+  // 全文检索索引（见 search-index.mjs）。SEARCH_DOCS_OLD = 上次上传的 search/docs.json，用来沿用文章编号
+  let prevDocs = null
+  try { if (process.env.SEARCH_DOCS_OLD) prevDocs = JSON.parse(fs.readFileSync(process.env.SEARCH_DOCS_OLD, 'utf8')) } catch {}
+  const idx = new SearchIndex(prevDocs)
   for (const it of sourceItems()) {
     yield [`texts/${it.key}.json`, JSON.stringify({ title: it.title, html: it.html })]
+    idx.add(it.key, it.title, it.html)
     const dir = it.key.includes('/') ? it.key.slice(0, it.key.lastIndexOf('/')) : ''
     ;(lists[dir] ||= []).push({ title: it.title, link: `/t/${it.key}`, order: it.order, key: it.key })
     titles.push([it.key, it.title])
@@ -177,6 +183,7 @@ function* build() {
     yield [`lists/${dir}.json`, JSON.stringify(items.map(({ title, link }) => ({ title, link })))]
   }
   yield ['_index/titles.json', JSON.stringify(titles)]
+  yield* idx.finish()
 }
 
 const sha = (s) => crypto.createHash('sha1').update(s).digest('hex')

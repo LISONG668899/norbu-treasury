@@ -11,6 +11,7 @@ import DictSearch from './components/DictSearch.vue'
 import SavedList from './components/SavedList.vue'
 import MessageForm from './components/MessageForm.vue'
 import MediaImage from './components/MediaImage.vue'
+import SearchPage from './components/SearchPage.vue'
 // 字体：藏文用自带的 Noto Serif Tibetan Web；中文、英文与竹巴噶举网站相同（Inter + 系统黑体：苹方 / 微软雅黑），见 custom.css
 import './custom.css'
 
@@ -23,6 +24,7 @@ export default {
     app.component('SavedList', SavedList)
     app.component('MessageForm', MessageForm)
     app.component('MediaImage', MediaImage)
+    app.component('SearchPage', SearchPage)
     // 网站更新后：新的离线缓存程序一接管就自动刷新一次，读者马上看到新版
     // （否则手机上第一次打开仍是旧版，要再开一次才更新）。首次安装时没有旧程序，不刷新。
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator && navigator.serviceWorker.controller) {
