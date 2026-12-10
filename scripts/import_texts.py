@@ -16,6 +16,8 @@
 import os, re, sys, zipfile, html
 
 import cramjam
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from import_pktc import space_shad   # 垂符后补空格（藏文断句）
 
 # ---------- 读 .pages（IWA：snappy 压缩的 protobuf）----------
 def _varint(b, i):
@@ -113,7 +115,7 @@ def to_md(head, short, paras, order):
     out = ['---', f'title: {short}', f'order: {order}', '---', '']
     if head: out += [f'<h1 class="rz-t-title">{esc(head)}</h1>', '']
     for p in paras: out += [f'<p class="bo">{esc(p)}</p>', '']
-    return '\n'.join(out)
+    return space_shad('\n'.join(out))
 
 VOL = re.compile(r'VOLUM\d+\.([A-Z]+)', re.I)
 def main(src, prefix):

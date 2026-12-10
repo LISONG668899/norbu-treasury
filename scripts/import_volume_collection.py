@@ -9,6 +9,8 @@
 # 生成：texts/<前缀>/<函>/00.md（函首：书名页与目录）、01.md、02.md ……
 # ============================================================
 import html, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from import_pktc import space_shad   # 垂符后补空格（藏文断句）
 
 TITLE = re.compile(r'༄[༅༄]*[།༎ \u00a0]+((?:(?!༄)[^།\n]|།(?!\s*།)){4,240}?བཞུགས་སོ)[།༎ \u00a0]*')
 
@@ -49,7 +51,7 @@ def main(src, prefix, letters):
                 seg = text[lo:hi].strip()
                 if not seg: continue
                 out += [f'<div class="rz-folio">{esc(label)}</div>', f'<p class="bo">{esc(seg)}</p>', '']
-            open(os.path.join(root, vol, f'{n:02d}.md'), 'w', encoding='utf-8').write('\n'.join(out))
+            open(os.path.join(root, vol, f'{n:02d}.md'), 'w', encoding='utf-8').write(space_shad('\n'.join(out)))
         print(f'{vol}: {len(works)} 篇')
 
 if __name__ == '__main__':

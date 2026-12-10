@@ -18,7 +18,7 @@
 import html, json, os, re, subprocess, sys, tempfile, zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from import_texts import docx_text, pages_text, split_long
+from import_texts import docx_text, pages_text, split_long, space_shad
 
 ALPHA = 'ཀཁགངཅཆཇཉཏཐདནཔཕབམཙཚཛཝཞཟའཡརལཤསཧཨ'
 SLUG = ['ka', 'kha', 'ga', 'nga', 'ca', 'cha', 'ja', 'nya', 'ta', 'tha', 'da', 'na', 'pa', 'pha', 'ba', 'ma',
@@ -93,7 +93,7 @@ def to_md(head, short, paras, order):
     out = ['---', f'title: {short}', f'order: {order}', '---', '']
     out += [f'<h1 class="rz-t-title">{esc(head or short)}</h1>', '']
     for p in paras: out += [f'<p class="bo">{esc(p)}</p>', '']
-    return '\n'.join(out)
+    return space_shad('\n'.join(out))
 
 def main(zpath, prefix, replace=None):
     replace = replace or {}

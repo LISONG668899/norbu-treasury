@@ -16,7 +16,7 @@
 import html, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from import_texts import split_long
+from import_texts import split_long, space_shad
 
 HEAD = re.compile(r'^(ཡན་ལག|ལེའུ)་([^།]{1,12})།')
 
@@ -130,7 +130,7 @@ def main(src, prefix, book=''):
     md += ['<p class="rz-t-head">དཀར་ཆག</p>', '']
     for t in toc:
         md.append(f'<p class="bo-verse">{esc(t)}</p>')
-    open(os.path.join(root, '00.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
+    open(os.path.join(root, '00.md'), 'w', encoding='utf-8').write(space_shad('\n'.join(md) + '\n'))
     print('00  དཀར་ཆག')
 
     for n, (sub, h, body) in enumerate(arts, 1):
@@ -140,7 +140,7 @@ def main(src, prefix, book=''):
             md += [f'<p class="rz-t-author">{esc(sub)}</p>', '']
         md += [f'<h1 class="rz-t-title">{esc(h)}</h1>', '']
         md += render(body)
-        open(os.path.join(root, f'{n:02d}.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
+        open(os.path.join(root, f'{n:02d}.md'), 'w', encoding='utf-8').write(space_shad('\n'.join(md) + '\n'))
         print(f'{n:02d}  {len(body):4} 段  {title}')
 
 

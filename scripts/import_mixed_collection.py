@@ -90,7 +90,7 @@ def main(plan):
                 if f.endswith('.md'): os.remove(os.path.join(d, f))
             for i, f in enumerate(v['files'], 1):
                 md = convert(f['path'], f['name'], i, tmp)
-                open(os.path.join(d, f'{i:02d}.md'), 'w', encoding='utf-8').write(md)
+                open(os.path.join(d, f'{i:02d}.md'), 'w', encoding='utf-8').write(P.space_shad(md))
             os.makedirs(os.path.join(pages, v['slug']), exist_ok=True)
             open(os.path.join(pages, v['slug'], 'index.md'), 'w', encoding='utf-8').write(
                 f'---\nlayout: page\ntitle: {v["label"]}\n# 本函各篇：清单存放在 R2，来自 texts/{prefix}/{v["slug"]}/\nsearch: false\n'

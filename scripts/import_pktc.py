@@ -22,6 +22,11 @@ SRC_NOTE = ('<p class="rz-src">ཡིག་ཆ་འདི་ PKTC (Padma Karpo 
             '· Text input by PKTC (Padma Karpo Translation Committee)</p>')
 
 
+# 藏文断句：垂符（། ༎ 等）紧接下一个字时补一个空格；与 texts.mjs 的 shadSpace 同一规则，所有导入脚本都用它
+SHAD_GAP = re.compile(r'(?<=[\u0F40-\u0FBC\u0F0B])([\u0F0D-\u0F11]+)(?=[\u0F40-\u0F6C])')
+def space_shad(s):
+    return SHAD_GAP.sub(r'\1 ', s)
+
 def glyph(font, code):
     return T[font].get(str(code), '')
 
@@ -188,7 +193,7 @@ def convert(path, order):
                 out += [f'<p class="bo">{h}</p>', '']
             small = small2
     out += [SRC_NOTE, '']
-    return title, '\n'.join(out)
+    return title, space_shad('\n'.join(out))
 
 
 def main(src, prefix):

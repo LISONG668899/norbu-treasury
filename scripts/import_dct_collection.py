@@ -193,7 +193,7 @@ def main(prefix, rars):
                 title, md = fix_title(md, title)
             md = fix_heads(md)
             md = re.sub(r'^title: .*$', lambda m: tidy_title(m.group(0)), md, count=1, flags=re.M)
-            open(os.path.join(d, f'{i:02d}.md'), 'w', encoding='utf-8').write(md)
+            open(os.path.join(d, f'{i:02d}.md'), 'w', encoding='utf-8').write(P.space_shad(md))
         os.makedirs(os.path.join(pages, slug), exist_ok=True)
         open(os.path.join(pages, slug, 'index.md'), 'w', encoding='utf-8').write(
             f'---\nlayout: page\ntitle: {v["label"]}\n# 第 {num} 函：清单存放在 R2，来自 texts/{prefix}/{slug}/\nsearch: false\n'

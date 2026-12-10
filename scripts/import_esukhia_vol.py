@@ -45,5 +45,7 @@ h1 = head.group(1) + '།' if head else title
 md = ['---', f'title: {title}', 'order: 1', '---', '',
       f'<h1 class="rz-t-title">{html.escape(h1, quote=False)}</h1>', ''] + body + ['',
       '<p class="rz-src">ཡིག་ཆ་འདི་ Esukhia ནས་ཞུ་དག་བྱས་པའི་སྡེ་དགེའི་བསྟན་འགྱུར་ལས་བླངས། · Text from the Esukhia Derge Tengyur (github.com/Esukhia/derge-tengyur)</p>', '']
-open(out, 'w', encoding='utf-8').write('\n'.join(md))
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from import_pktc import space_shad   # 垂符后补空格（藏文断句）
+open(out, 'w', encoding='utf-8').write(space_shad('\n'.join(md)))
 print(len(pages), 'pages')

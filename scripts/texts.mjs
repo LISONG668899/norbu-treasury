@@ -52,9 +52,13 @@ function parse(src) {
   return { fm, body: m ? m[2] : src }
 }
 
+// 藏文断句：单垂符／双垂符（། ༎ 等）后面紧接下一个字时，补一个空格（“…དང་།མཐུག” → “…དང་། མཐུག”）。
+// 只补“字或音节点之后的垂符”与“下一个字”之间的空格；“། །”这种已有空格的、篇首“༄༅།།”不动。
+// 所有经文（texts/ 下各篇、甘珠尔丹珠尔数据）上传前都过这一道；导入脚本也用同一规则（import_pktc.space_shad）。
+export const shadSpace = (s) => s.replace(/(?<=[\u0F40-\u0FBC\u0F0B])([\u0F0D-\u0F11]+)(?=[\u0F40-\u0F6C])/g, '$1 ')
 const escHtml = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
 function toHtml(body) {
-  let s = body.replace(/<!--[\s\S]*?-->/g, '').trim()
+  let s = shadSpace(body.replace(/<!--[\s\S]*?-->/g, '')).trim()
   // 去掉外层 <div class="rz-text">（阅读页自己会加）
   const wrap = s.match(/^<div class="rz-text"[^>]*>([\s\S]*)<\/div>$/)
   if (wrap) s = wrap[1].trim()
@@ -132,7 +136,7 @@ function* canonItems(dir) {
         const out = [`<h1 class="rz-t-title">${escHtml(withShad(e.title))}</h1>`]
         for (const [label, text] of paras) {
           // “#”是 Esukhia 标的对勘本校注插入点，读者用不上，去掉
-          out.push(`<div class="rz-folio">${escHtml(label)}</div>`, `<p class="bo">${escHtml(text.replace(/#/g, ''))}</p>`)
+          out.push(`<div class="rz-folio">${escHtml(label)}</div>`, `<p class="bo">${escHtml(shadSpace(text.replace(/#/g, '')))}</p>`)
         }
         yield { key: `${c.prefix}/${sec}/${vol}/${e.t}`, title: withShad(e.title), order: i, html: out.join('\n') }
       }
