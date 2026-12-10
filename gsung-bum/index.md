@@ -25,6 +25,12 @@ catalog:
     - title: ཕག་མོ་གྲུ་པའི་གསུང་འབུམ།
       link: /gsung-bum/phag-mo-gru-pa/
       i18n: { zh: 帕摩竹巴全集, zht: 帕摩竹巴全集, en: "Collected Works of Phagmo Drupa" }
+    - title: གླིང་རས་པའི་བཀའ་འབུམ།
+      link: /gsung-bum/gling-ras-pa/
+      i18n: { zh: 岭钦日巴全集, zht: 嶺欽日巴全集, en: "Collected Works of Lingrepa" }
+    - title: འགྲོ་མགོན་གཙང་པ་རྒྱ་རས་ཀྱི་གསུང་འབུམ།
+      link: /gsung-bum/gtsang-pa-rgya-ras/
+      i18n: { zh: 藏巴甲热全集, zht: 藏巴甲熱全集, en: "Collected Works of Tsangpa Gyare" }
     - title: རྒྱལ་དབང་ཆོས་རྗེའི་གསུང་འབུམ།
       link: /gsung-bum/rgyal-dbang-chos-rje/
       i18n: { zh: 嘉旺求杰全集, zht: 嘉旺求傑全集, en: "Collected Works of Gyalwang Choje" }
