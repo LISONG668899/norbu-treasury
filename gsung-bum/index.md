@@ -40,6 +40,9 @@ catalog:
     - title: རྒོད་ཚང་པའི་གསུང་འབུམ།
       link: /gsung-bum/rgod-tshang-pa/
       i18n: { zh: 郭仓巴全集, zht: 郭倉巴全集, en: "Collected Works of Gotsangpa" }
+    - title: སེངྒེའི་མཚན་དགུའི་གསུང་འབུམ།
+      link: /gsung-bum/seng-ge-mtshan-dgu/
+      i18n: { zh: 狮子名九尊全集, zht: 獅子名九尊全集, en: "Collected Works of the Nine Senges" }
     - title: འབའ་ར་བའི་གསུང་འབུམ།
       link: /gsung-bum/ba-ra-ba/
       i18n: { zh: 巴然瓦全集, zht: 巴然瓦全集, en: "Collected Works of Barawa" }
