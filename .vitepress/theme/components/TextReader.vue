@@ -85,7 +85,8 @@ function onScroll() {
   saveTimer = window.setTimeout(() => {
     if (!body.value) return
     const max = document.documentElement.scrollHeight - window.innerHeight
-    const pct = max > 0 ? Math.round((window.scrollY / max) * 100) : 100
+    // 滚到底（手机上工具栏伸缩会差几十像素）：算读完
+    const pct = max <= 48 || max - window.scrollY <= 48 ? 100 : Math.round((window.scrollY / max) * 100)
     const [para, off] = topPos(body.value, headerH())
     setReading(here(), textTitle.value, para, off, Math.max(0, Math.min(100, pct)))
   }, 900)

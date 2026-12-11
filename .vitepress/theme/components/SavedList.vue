@@ -5,7 +5,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { saved, loadSaved, removeSaved, savedTr, loadSavedTr, removeTr } from '../saved'
 import { useI18n } from '../i18n'
-import { reading, loadReading, getReading, removeReading, clearReading } from '../reading'
+import { reading, loadReading, getReading, removeReading, clearReading, readPct } from '../reading'
 
 const { t } = useI18n()
 const menu = ref(false)
@@ -80,7 +80,7 @@ function onDocClick(e: MouseEvent) {
 }
 onMounted(() => { loadSaved(); loadSavedTr(); loadReading(); document.addEventListener('click', onDocClick) })
 // 收藏的经典读到的百分比（从阅读进度里取）
-const pctOf = (path: string) => getReading(path)?.pct || 0
+const pctOf = (path: string) => (getReading(path) ? readPct(getReading(path)!) : 0)
 onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 </script>
 
@@ -123,9 +123,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
       <ul class="pk-recent">
         <li v-for="r in reading.slice(0, 30)" :key="r.path">
           <a class="pk-saved-title" :href="withBase(r.path) + '#resume'">{{ r.title }}</a>
-          <div class="pk-read-bar" aria-hidden="true"><i :style="{ width: Math.max(2, r.pct) + '%' }"></i></div>
+          <div class="pk-read-bar" aria-hidden="true"><i :style="{ width: Math.max(2, readPct(r)) + '%' }"></i></div>
           <div class="pk-saved-ops">
-            <span class="pk-saved-pos">{{ t('readPct', { p: r.pct }) }}</span>
+            <span class="pk-saved-pos">{{ t('readPct', { p: readPct(r) }) }}</span>
             <a class="pk-btn-sm" :href="withBase(r.path) + '#resume'">{{ t('resume') }}</a>
             <button class="pk-btn-sm" type="button" @click="removeReading(r.path)">{{ t('remove') }}</button>
           </div>

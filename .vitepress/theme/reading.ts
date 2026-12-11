@@ -11,7 +11,8 @@ export interface ReadPos {
   title: string
   para: number      // 段落序号（-1 = 旧记录，只有百分比）
   off?: number      // 段落里的第几个字（屏幕顶部那一行的开头）；长段落也能准确回到那一行
-  pct: number
+  pct: number      // 当前所在位置的百分比（用于“接着上次读”）
+  max?: number     // 读到过的最远处（目录进度线、收藏页按这个显示；往回翻不会把进度拉低）
   at: number
 }
 
@@ -43,10 +44,14 @@ function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(reading.value.slice(0, MAX))) } catch {}
 }
 export const getReading = (path: string) => reading.value.find((r) => r.path === path)
+/** 显示用的阅读进度：读到过的最远处 */
+export const readPct = (r: ReadPos) => Math.max(r.pct || 0, r.max || 0)
 
 export function setReading(path: string, title: string, para: number, off: number, pct: number) {
+  const old = getReading(path)
   const rest = reading.value.filter((r) => r.path !== path)
-  reading.value = [{ path, title: title || getReading(path)?.title || '', para, off, pct, at: Date.now() }, ...rest].slice(0, MAX)
+  const max = Math.max(pct, old ? readPct(old) : 0)
+  reading.value = [{ path, title: title || old?.title || '', para, off, pct, max, at: Date.now() }, ...rest].slice(0, MAX)
   persist()
 }
 export function removeReading(path: string) {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { loadReading, reading } from '../reading'
+import { loadReading, reading, readPct } from '../reading'
 // 目录：内容写在各页 frontmatter 的 catalog 里，不必改代码。
 //
 //   catalog:
@@ -115,7 +115,7 @@ const showShrines = computed(() => style.value === 'shrine' && volumes.value.len
 
 // 阅读进度（reading.ts）：清单里读过的经文显示一条细进度线
 const readMap = ref<Map<string, number>>(new Map())
-onMounted(() => { loadReading(); readMap.value = new Map(reading.value.map((r) => [r.path, Math.max(3, r.pct)])) })
+onMounted(() => { loadReading(); readMap.value = new Map(reading.value.map((r) => [r.path, Math.max(3, readPct(r))])) })
 const readPctOf = (link: string) => readMap.value.get(link.replace(/\.html$/, '')) || 0
 </script>
 
