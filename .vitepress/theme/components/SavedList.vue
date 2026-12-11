@@ -5,6 +5,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { saved, loadSaved, removeSaved, savedTr, loadSavedTr, removeTr } from '../saved'
 import { useI18n } from '../i18n'
+import { reading, loadReading, getReading, removeReading, clearReading } from '../reading'
 
 const { t } = useI18n()
 const menu = ref(false)
@@ -77,14 +78,16 @@ function exportTxt() {
 function onDocClick(e: MouseEvent) {
   if (!(e.target as HTMLElement).closest('.pk-export')) menu.value = false
 }
-onMounted(() => { loadSaved(); loadSavedTr(); document.addEventListener('click', onDocClick) })
+onMounted(() => { loadSaved(); loadSavedTr(); loadReading(); document.addEventListener('click', onDocClick) })
+// 收藏的经典读到的百分比（从阅读进度里取）
+const pctOf = (path: string) => getReading(path)?.pct || 0
 onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 </script>
 
 <template>
   <div class="pk-saved">
     <p class="pk-how">{{ t('savedHow') }}</p>
-    <p v-if="!saved.length && !savedTr.length" class="pk-empty">{{ t('savedNone') }}</p>
+    <p v-if="!saved.length && !savedTr.length && !reading.length" class="pk-empty">{{ t('savedNone') }}</p>
 
     <div v-else class="pk-export-bar">
       <div class="pk-export">
@@ -101,17 +104,34 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
     </div>
 
     <template v-if="saved.length">
-      <h2 v-if="savedTr.length" class="pk-saved-h">{{ t('savedTexts') }}</h2>
+      <h2 v-if="savedTr.length || reading.length" class="pk-saved-h">{{ t('savedTexts') }}</h2>
       <ul>
         <li v-for="s in saved" :key="s.path">
           <a class="pk-saved-title" :href="withBase(s.path) + '#resume'">{{ s.title }}</a>
           <div class="pk-saved-ops">
-            <span v-if="s.pos > 0.01" class="pk-saved-pos">{{ Math.round(s.pos * 100) }}%</span>
+            <span v-if="pctOf(s.path) > 0" class="pk-saved-pos">{{ t('readPct', { p: pctOf(s.path) }) }}</span>
             <a class="pk-btn-sm" :href="withBase(s.path) + '#resume'">{{ t('resume') }}</a>
             <button class="pk-btn-sm" type="button" @click="removeSaved(s.path)">{{ t('remove') }}</button>
           </div>
         </li>
       </ul>
+    </template>
+
+    <!-- 最近阅读：不论收没收藏，读过的经文都在这里（最近 30 篇），带读到的百分比，可接着读 -->
+    <template v-if="reading.length">
+      <h2 class="pk-saved-h">{{ t('recentRead') }}</h2>
+      <ul class="pk-recent">
+        <li v-for="r in reading.slice(0, 30)" :key="r.path">
+          <a class="pk-saved-title" :href="withBase(r.path) + '#resume'">{{ r.title }}</a>
+          <div class="pk-read-bar" aria-hidden="true"><i :style="{ width: Math.max(2, r.pct) + '%' }"></i></div>
+          <div class="pk-saved-ops">
+            <span class="pk-saved-pos">{{ t('readPct', { p: r.pct }) }}</span>
+            <a class="pk-btn-sm" :href="withBase(r.path) + '#resume'">{{ t('resume') }}</a>
+            <button class="pk-btn-sm" type="button" @click="removeReading(r.path)">{{ t('remove') }}</button>
+          </div>
+        </li>
+      </ul>
+      <button class="pk-btn-sm pk-recent-clear" type="button" @click="clearReading">{{ t('clearRecent') }}</button>
     </template>
 
     <template v-if="savedTr.length">

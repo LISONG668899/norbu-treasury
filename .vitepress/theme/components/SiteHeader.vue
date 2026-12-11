@@ -4,7 +4,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData, useRoute, useRouter, withBase } from 'vitepress'
 import { useI18n, loadPref, setPref, localeOf, rootPathOf, localePath, type Lang } from '../i18n'
-import { loadSaved, isSaved, toggleSaved, updatePos, getPos } from '../saved'
+import { loadSaved, isSaved, toggleSaved, } from '../saved'
 import SelectTranslate from './SelectTranslate.vue'
 import TopNav from './TopNav.vue'
 import { data as pages } from '../catalog.data.mts'
@@ -60,26 +60,7 @@ function onToggleSave() {
   refreshSaved()
 }
 
-// 阅读位置：滚动时（节流）记下比例；从收藏页带 #resume 进来时回到上次位置
-let timer: number | undefined
-function onScroll() {
-  if (!isText.value || !savedNow.value || timer) return
-  timer = window.setTimeout(() => {
-    timer = undefined
-    const max = document.documentElement.scrollHeight - window.innerHeight
-    if (max > 0) updatePos(path.value, window.scrollY / max)
-  }, 1200)
-}
-function resumeIfAsked() {
-  if (!isText.value || location.hash !== '#resume') return
-  const pos = getPos(path.value)
-  const go = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight
-    window.scrollTo({ top: pos * max })
-  }
-  const fonts = (document as any).fonts
-  fonts?.ready ? fonts.ready.then(go) : setTimeout(go, 300)
-}
+// 读到哪里：由 TextReader.vue 记录与恢复（不论收藏与否，见 reading.ts）
 
 // 进入某语言网址时，记住这个语言（经文页的按钮随之显示该语言）
 function rememberLocale() {
@@ -93,11 +74,8 @@ onMounted(() => {
   rememberLocale()
   loadSaved()
   refreshSaved()
-  resumeIfAsked()
-  window.addEventListener('scroll', onScroll, { passive: true })
 })
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
-watch(path, () => { rememberLocale(); refreshSaved(); setTimeout(resumeIfAsked, 50) })
+watch(path, () => { rememberLocale(); refreshSaved() })
 
 function toggleTone() { isDark.value = !isDark.value }
 

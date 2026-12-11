@@ -1122,3 +1122,27 @@ mark.pk-hl.is-cur { background: rgba(226, 184, 92, .52); }
 .pk-search-ft + .pk-search-ft { margin-top: 4px; }
 .pk-search-ft.is-sub { background: none; font-size: 14px; color: var(--pk-ink-2); }
 .pk-search-ft.is-sub:hover { background: rgba(95, 127, 140, .08); }
+
+/* ============ 阅读进度（reading.ts）：上次读到这里、接着读、进度线 ============ */
+/* 正文里：一条细细的石青虚线，中间一枚小书签字样，不打断阅读 */
+.pk-lastread { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; color: var(--pk-gold-ink); font-family: var(--font-ui); font-size: 13px; line-height: 1.4; user-select: none; -webkit-user-select: none; }
+.pk-lastread::before, .pk-lastread::after { content: ''; flex: 1; border-top: 1px dashed rgba(95, 127, 140, .45); }
+.pk-lastread span { display: inline-flex; align-items: center; gap: 5px; padding: 1px 10px; border-radius: 999px; background: rgba(95, 127, 140, .10); font-family: var(--font-bo), var(--font-ui); white-space: nowrap; }
+.pk-lastread span::before { content: ''; width: 8px; height: 11px; background: currentColor; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+/* 打开时底部浮出的“接着上次读” */
+.pk-resume-ask { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(var(--bottom-h) + 10px); display: flex; align-items: center; max-width: calc(100vw - 120px); border-radius: 999px; background: var(--pk-ctl); box-shadow: var(--pk-float); animation: pk-fade-in .2s ease-out; }
+.pk-resume-go { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 9px 6px 9px 16px; border: 0; background: none; font-family: var(--font-bo), var(--font-ui); font-size: 15px; color: var(--pk-gold-ink); cursor: pointer; }
+.pk-resume-go span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-resume-x { flex: none; width: 36px; height: 36px; border: 0; background: none; border-radius: 999px; font-size: 18px; color: var(--pk-ink-3); cursor: pointer; }
+/* 目录清单：读过的经文底边一条细进度线 */
+.pk-item { position: relative; }
+.pk-item-read { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 2px; border-radius: 2px; background: rgba(95, 127, 140, .12); overflow: hidden; }
+.pk-item-read i { display: block; height: 100%; background: rgba(95, 127, 140, .55); border-radius: 2px; }
+/* 收藏页“最近阅读” */
+.pk-read-bar { height: 3px; margin: 6px 0 2px; border-radius: 3px; background: rgba(95, 127, 140, .12); overflow: hidden; }
+.pk-read-bar i { display: block; height: 100%; background: rgba(95, 127, 140, .55); }
+.pk-recent-clear { margin: 6px 0 0 auto; display: block; }
+/* 段落中间的书签：嵌在正文里的一枚小签，不拆开词 */
+.pk-lastread-in { display: inline-block; margin: 0 4px; vertical-align: middle; user-select: none; -webkit-user-select: none; }
+.pk-lastread-in span { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 999px; background: rgba(95, 127, 140, .13); color: var(--pk-gold-ink); font-family: var(--font-bo), var(--font-ui); font-size: 12px; line-height: 1.7; white-space: nowrap; }
+.pk-lastread-in span::before { content: ''; width: 7px; height: 10px; background: currentColor; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
