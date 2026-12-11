@@ -1,6 +1,6 @@
 // ============================================================
 // 书签（不注册、不上传，只存在读者自己的浏览器里）：读者自己在读到的地方放书签，再打开这一篇时回到书签处。
-// 不再自动记录读过的经文——放不放书签、放在哪里，由读者决定。每篇最多一枚书签，再放就移过去。
+// 不再自动记录读过的经文——放不放书签、放在哪里，由读者决定。每篇只有一枚书签，放在屏幕视觉中心那一段的开头；除非读者自己删除，一直留在原处。
 // 记的是“第几段、段里第几个字”，不是滚动比例——换了字号、换了屏幕宽窄，仍能回到同一处。
 // 每条：{ path, title, para, off, pct: 书签大约在全篇百分之几, at: 放书签的时间 }
 // “收藏”页的“书签”一栏、目录里经名旁的小书签都从这里来。
@@ -47,9 +47,14 @@ export function removeBookmark(path: string) {
   persist()
 }
 
-/** 书签符号（圆圈里两条书签带） */
-export const BM_SVG = (size = 22) =>
-  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><circle cx="12" cy="12" r="9.7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.4 8.1h2.7v8.4l-1.35-.95-1.35.95zM12.9 8.1h2.7v8.4l-1.35-.95-1.35.95z" fill="currentColor"/></svg>`
+/** 书签符号：一片菩提叶（叶尖朝上，叶脉浅绿）。outline = 只画轮廓（按钮上“还没放书签”时用） */
+const LEAF_D = 'M10 1C10.5 3.6 11.1 5.3 12.8 6.6C16.4 8.8 19 11.8 19 16.1C19 20.3 16.6 23.6 13.6 23.6C12.1 23.6 10.9 23 10 22.1C9.1 23 7.9 23.6 6.4 23.6C3.4 23.6 1 20.3 1 16.1C1 11.8 3.6 8.8 7.2 6.6C8.9 5.3 9.5 3.6 10 1Z'
+export const BM_SVG = (size = 22, outline = false) =>
+  `<svg viewBox="0 0 20 25" width="${Math.round(size * 0.8)}" height="${size}" aria-hidden="true">` +
+  (outline
+    ? `<path d="${LEAF_D}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 7.5V21.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>`
+    : `<path d="${LEAF_D}" fill="#3d7a2a"/><path d="M10 7V21.8M10 11.5 6 9.4M10 11.5l4-2.1M10 15 4.6 12.3M10 15l5.4-2.7M10 18.5 4.4 16M10 18.5l5.6-2.5" fill="none" stroke="#b7d98b" stroke-width=".7" stroke-linecap="round"/>`) +
+  `</svg>`
 
 // ---------- 正文里的“段落”：.rz-text 下一层的块（标题、段落、偈颂、页码栏等） ----------
 export function blocksOf(root: HTMLElement): HTMLElement[] {
@@ -98,4 +103,20 @@ export function insertAt(block: HTMLElement, off: number, el: HTMLElement) {
     left -= len
   }
   block.after(el)
+}
+
+/** 屏幕视觉中心（页眉以下可见区域的正中）所在的那一段的序号；书签就放在这一段的开头 */
+export function centerPara(root: HTMLElement, headerH: number): number {
+  const bs = blocksOf(root)
+  const y = headerH + (window.innerHeight - headerH) / 2
+  let best = 0, bd = Infinity
+  for (let i = 0; i < bs.length; i++) {
+    const r = bs[i].getBoundingClientRect()
+    if (r.height === 0) continue
+    if (r.top <= y && r.bottom >= y) return i
+    const d = Math.min(Math.abs(r.top - y), Math.abs(r.bottom - y))
+    if (d < bd) { bd = d; best = i }
+    if (r.top > y) break
+  }
+  return best
 }

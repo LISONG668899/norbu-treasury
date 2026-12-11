@@ -1180,13 +1180,16 @@ body:has(.pk-size.open) .pk-bm-fab-wrap { display: none; }
 .pk-bm-menu button:hover { background: var(--pk-hover); }
 .pk-bm-menu .pk-bm-del { color: var(--pk-ink-3); }
 /* 正文里的书签符号 */
-.rz-text .pk-bm-mark { display: inline-flex; vertical-align: -0.2em; margin: 0 .3em; color: var(--pk-gold-ink); user-select: none; -webkit-user-select: none; }
-.rz-text .pk-bm-mark svg { width: 1.15em; height: 1.15em; }
+.rz-text .pk-bm-mark { display: inline-flex; vertical-align: -0.2em; margin: 0 .35em 0 0; color: var(--pk-gold-ink); user-select: none; -webkit-user-select: none; }
+.rz-text .pk-bm-mark svg { width: 1em; height: 1.25em; }
 /* 底部提示 */
 .pk-bm-toast { cursor: default; padding-right: 10px; }
 .pk-bm-ico { display: inline-flex; flex: none; }
 .pk-bm-top { flex: none; padding: 6px 12px; margin-right: 4px; border: 1px solid var(--pk-edge); border-radius: 999px; background: none; font-family: var(--font-bo), var(--font-ui); font-size: 14px; color: var(--pk-ink-2); cursor: pointer; white-space: nowrap; }
 .pk-bm-link { display: inline-flex; align-items: center; gap: 5px; }
+.pk-bm-only { padding-left: 12px; padding-right: 12px; }
+.pk-saved-ops .pk-btn-sm { white-space: nowrap; }
+.pk-saved-pos { white-space: nowrap; }
 /* 目录里放了书签的经文 */
 .pk-item .pk-item-bm { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: inline-flex; color: var(--pk-gold-ink); opacity: .8; }
 @media print { .pk-bm-fab-wrap, .rz-text .pk-bm-mark { display: none !important; } }

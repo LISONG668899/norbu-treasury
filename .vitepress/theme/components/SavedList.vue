@@ -108,7 +108,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
         <li v-for="s in saved" :key="s.path">
           <a class="pk-saved-title" :href="withBase(s.path)">{{ s.title }}</a>
           <div class="pk-saved-ops">
-            <a v-if="getBookmark(s.path)" class="pk-btn-sm pk-bm-link" :href="withBase(s.path) + '#bm'"><span class="pk-bm-ico" v-html="BM_SVG(16)"></span>{{ t('bmGo') }}</a>
+            <a v-if="getBookmark(s.path)" class="pk-btn-sm pk-bm-link pk-bm-only" :href="withBase(s.path) + '#bm'" :title="t('bmGo')" :aria-label="t('bmGo')"><span class="pk-bm-ico" v-html="BM_SVG(18)"></span></a>
             <button class="pk-btn-sm" type="button" @click="removeSaved(s.path)">{{ t('remove') }}</button>
           </div>
         </li>
@@ -122,9 +122,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
         <li v-for="r in bookmarks" :key="r.path">
           <a class="pk-saved-title" :href="withBase(r.path) + '#bm'">{{ r.title }}</a>
           <div class="pk-saved-ops">
-            <span class="pk-saved-pos">{{ fmtDate(r.at) }} · {{ t('bmPct', { p: r.pct }) }}</span>
-            <a class="pk-btn-sm pk-bm-link" :href="withBase(r.path) + '#bm'"><span class="pk-bm-ico" v-html="BM_SVG(16)"></span>{{ t('bmGo') }}</a>
-            <button class="pk-btn-sm" type="button" @click="removeBookmark(r.path)">{{ t('bmDel') }}</button>
+            <span class="pk-saved-pos">{{ fmtDate(r.at) }} · {{ r.pct }}%</span>
+            <a class="pk-btn-sm pk-bm-link pk-bm-only" :href="withBase(r.path) + '#bm'" :title="t('bmGo')" :aria-label="t('bmGo')"><span class="pk-bm-ico" v-html="BM_SVG(18)"></span></a>
+            <button class="pk-btn-sm" type="button" @click="removeBookmark(r.path)">{{ t('bmDelShort') }}</button>
           </div>
         </li>
       </ul>
