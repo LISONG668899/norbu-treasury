@@ -57,13 +57,59 @@ function parse(src) {
 // 只补“字或音节点之后的垂符”与“下一个字”之间的空格；“། །”这种已有空格的、篇首“༄༅།།”不动。
 // 所有经文（texts/ 下各篇、甘珠尔丹珠尔数据）上传前都过这一道；导入脚本也用同一规则（import_pktc.space_shad）。
 export const shadSpace = (s) => s.replace(/(?<=[\u0F40-\u0FBC\u0F0B])([\u0F0D-\u0F11]+)(?=[\u0F40-\u0F6C])/g, '$1 ')
+// 断行修正（2026-12-11）：段落之间的“低级断行”，上传前统一修好（原稿与导入时按“། །”拆长段都会造成）：
+//   · 段首单独一个垂符（“།ཤེས་པར…”）：这个垂符属于上一段的“ནོ། །”，挪到上一段末尾
+//   · 段首是音节点“་”：挪到上一段末尾
+//   · 段首是元音、下加字等附加符号（一个字被拆在两段）：与上一段接成一段
+//   · 上一段以音节点结尾、下一段紧接正文（一句话被拆成两段）：接成一段
+// 页码栏（rz-folio）看作透明：垂符、音节点可以越过页码挪回上一页；“接成一段”只在两段紧挨时做。
+const LETTER = /[\u0F40-\u0F6C]/
+export function fixBreaks(html) {
+  const re = /<(p|div)(\s+class="([^"]*)")?>([\s\S]*?)<\/\1>/g
+  const blocks = []
+  let m
+  while ((m = re.exec(html))) blocks.push({ start: m.index, end: re.lastIndex, tag: m[1], attr: m[2] || '', cls: m[3] || '', inner: m[4], drop: false, dirty: false })
+  if (!blocks.length) return html
+  const isText = (b) => b.tag === 'p' && /^(bo|bo-verse)(\s|$)/.test(b.cls)
+  let prev = null, adjacent = false
+  for (const b of blocks) {
+    if (b.tag === 'div' && /\brz-folio\b/.test(b.cls)) { adjacent = false; continue }
+    if (!isText(b)) { prev = null; continue }
+    if (prev) {
+      const pv = prev.inner.replace(/\s+$/, '')
+      let mm
+      if ((mm = b.inner.match(/^།(?![།༎])(?:[ \u00a0]*[།༎]+)*[ \u00a0]*(?=[\u0F40-\u0F6C༼<])/)) && /(^|[^།༎ ])(།|[\u0F40-\u0FBC])$/.test(pv) && !/[།༎][ \u00a0]*[།༎]$/.test(pv)) {
+        // 单个垂符：“…ནོ།” + “།ཤེས” → “…ནོ། །”；章末一串（“།   །།”）：→ “…པའོ།། །།”
+        const sh = mm[0].replace(/[ \u00a0]+/g, ' ').trim()
+        prev.inner = sh === '།' ? pv + ' །' : pv + sh
+        b.inner = b.inner.slice(mm[0].length); prev.dirty = b.dirty = true
+      } else if ((mm = b.inner.match(/^་+/)) && /[\u0F40-\u0FBC]$/.test(pv)) {
+        prev.inner = pv + mm[0]; b.inner = b.inner.slice(mm[0].length).replace(/^[ \u00a0]+/, ''); prev.dirty = b.dirty = true
+      } else if (adjacent && prev.cls === b.cls && (/^[\u0F71-\u0FBC]/.test(b.inner) || (/་$/.test(pv) && LETTER.test(b.inner[0] || '')))) {
+        prev.inner = pv + b.inner; b.drop = true; prev.dirty = true
+        continue                                   // 并进上一段：上一段仍是“上一段”
+      }
+    }
+    if (!b.inner.trim()) { b.drop = true; continue }
+    prev = b; adjacent = true
+  }
+  let out = '', at = 0
+  for (const b of blocks) {
+    if (!b.drop && !b.dirty) continue
+    out += html.slice(at, b.start)
+    if (!b.drop) out += `<${b.tag}${b.attr}>${b.inner}</${b.tag}>`
+    at = b.end
+    if (b.drop && html[at] === '\n') at++
+  }
+  return out + html.slice(at)
+}
 const escHtml = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
 function toHtml(body) {
   let s = shadSpace(body.replace(/<!--[\s\S]*?-->/g, '')).trim()
   // 去掉外层 <div class="rz-text">（阅读页自己会加）
   const wrap = s.match(/^<div class="rz-text"[^>]*>([\s\S]*)<\/div>$/)
   if (wrap) s = wrap[1].trim()
-  if (/<(p|h[1-6]|div)\b/i.test(s)) return s.replace(/\n{2,}/g, '\n')
+  if (/<(p|h[1-6]|div)\b/i.test(s)) return fixBreaks(s.replace(/\n{2,}/g, '\n'))
   return s.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
     .map((p) => `<p class="bo">${escHtml(p.replace(/\n/g, ' '))}</p>`).join('\n')
 }
@@ -139,7 +185,7 @@ function* canonItems(dir) {
           // “#”是 Esukhia 标的对勘本校注插入点，读者用不上，去掉
           out.push(`<div class="rz-folio">${escHtml(label)}</div>`, `<p class="bo">${escHtml(shadSpace(text.replace(/#/g, '')))}</p>`)
         }
-        yield { key: `${c.prefix}/${sec}/${vol}/${e.t}`, title: withShad(e.title), order: i, html: out.join('\n') }
+        yield { key: `${c.prefix}/${sec}/${vol}/${e.t}`, title: withShad(e.title), order: i, html: fixBreaks(out.join('\n')) }
       }
     }
   }

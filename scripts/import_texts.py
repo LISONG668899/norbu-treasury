@@ -75,7 +75,7 @@ def split_long(p, limit=2400):
     while len(p) > limit:
         cut = None
         for m in re.finditer(r'[ཏསནའངརལདགབམ]ོ། །', p[limit // 2:limit * 2]):
-            cut = limit // 2 + m.end() - 1          # 在第二个 “།” 前断开
+            cut = limit // 2 + m.end()              # 在 “ོ། །” 之后断开（第二个垂符留在上一段末尾，下一段不以垂符开头）
             if cut >= limit * 0.6: break
         if not cut: break
         out.append(p[:cut].rstrip()); p = p[cut:].lstrip()

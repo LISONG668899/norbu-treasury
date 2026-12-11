@@ -841,6 +841,7 @@ html[lang="en"] .pk-item-name { letter-spacing: .01em; }
   text-align: center !important;
   font-family: var(--font-bo);
   font-size: var(--bo-sm);
+  line-height: 1.9;          /* 藏文上下叠字高，折成两行时不能挤（2026-12-11） */
   color: var(--pk-ink-2);
 }
 .rz-text .bo {
@@ -865,6 +866,7 @@ html[lang="en"] .pk-item-name { letter-spacing: .01em; }
   font-family: var(--font-bo);
   font-size: calc((var(--bo-read) + 2px) * var(--rz-scale, 1));
   font-weight: 700;
+  line-height: 1.9;          /* 章题折成两行时不挤在一起 */
 }
 
 /* ============ 图片（R2） ============ */
