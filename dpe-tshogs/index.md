@@ -9,8 +9,10 @@ catalog:
   items:
     - title: འབྲུག་ལུགས་ཆོས་མཛོད་ཆེན་མོ།
       link: /dpe-tshogs/druk-chos-mdzod/
+      i18n: { zh: 竹巴噶举如意宝藏, zht: 竹巴噶舉如意寶藏, en: "The Wish-Fulfilling Treasury of the Drukpa Kagyu" }
     - title: གདམས་ངག་མཛོད།
       link: /dpe-tshogs/gdams-ngag-mdzod/
+      i18n: { zh: 珍贵窍诀宝藏, zht: 珍貴竅訣寶藏, en: "The Treasury of Precious Instructions" }
 # 原来的经龛（函号）清单先保留在这里，内容确定后再挪到下一层
 shrines:
   items:
