@@ -47,14 +47,9 @@ export function removeBookmark(path: string) {
   persist()
 }
 
-/** 书签符号：一片菩提叶（叶尖朝上，叶脉浅绿）。outline = 只画轮廓，不画叶脉——弯弯的长叶尖和心形叶基就是菩提叶的样子（按钮上“还没放书签”时用） */
-const LEAF_D = 'M11.6 .4C10.6 1.8 10.2 4 10.6 6.6C11.2 8 13.5 9 15.6 10.6C18.2 12.6 19.4 15 19.4 17.4C19.4 21.2 16.6 24.4 13.4 24.4C11.9 24.4 10.8 23.7 10 22.8C9.2 23.7 8.1 24.4 6.6 24.4C3.4 24.4 .6 21.2 .6 17.4C.6 15 1.8 12.6 4.4 10.6C6.5 9 8.8 8 9.4 6.6C9.8 4 10.4 1.8 11.6 .4Z'
+/** 书签符号：一片菩提叶（public/img/leaf.webp：绿叶照片；leaf-line.webp：线描，按钮上“还没放书签”时用） */
 export const BM_SVG = (size = 22, outline = false) =>
-  `<svg viewBox="0 0 20 25" width="${Math.round(size * 0.8)}" height="${size}" aria-hidden="true">` +
-  (outline
-    ? `<path d="${LEAF_D}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>`
-    : `<path d="${LEAF_D}" fill="#3d7a2a"/><path d="M10 8V22.6M10 11.5 6 9.4M10 11.5l4-2.1M10 15 4.6 12.3M10 15l5.4-2.7M10 18.5 4.4 16M10 18.5l5.6-2.5" fill="none" stroke="#b7d98b" stroke-width=".7" stroke-linecap="round"/>`) +
-  `</svg>`
+  `<img src="/img/${outline ? 'leaf-line' : 'leaf'}.webp" width="${Math.round(size * 0.72)}" height="${size}" alt="" aria-hidden="true" draggable="false" style="display:block">`
 
 // ---------- 正文里的“段落”：.rz-text 下一层的块（标题、段落、偈颂、页码栏等） ----------
 export function blocksOf(root: HTMLElement): HTMLElement[] {

@@ -83,7 +83,7 @@ const UI: Record<string, Record<Lang, string>> = {
   bookmark:    { bo: 'ཤོག་རྟགས།', zh: '书签', zht: '書籤', en: 'Bookmark' },
   bmAdd:       { bo: 'ཤོག་རྟགས་འདིར་འཇོག', zh: '在这里放书签', zht: '在這裡放書籤', en: 'Bookmark this spot' },
   bmPlaced:    { bo: 'ཤོག་རྟགས་བཞག་ཟིན།', zh: '书签已放好', zht: '書籤已放好', en: 'Bookmark placed' },
-  bmBack:      { bo: 'ཤོག་རྟགས་སར་ལོག', zh: '回到书签', zht: '回到書籤', en: 'At bookmark' },
+  bmBack:      { bo: 'ཤོག་རྟགས།', zh: '回到书签', zht: '回到書籤', en: 'At bookmark' },
   bmTop:       { bo: 'ཐོག་མ་ནས་ཀློག', zh: '从头读', zht: '從頭讀', en: 'Start from the top' },
   bmGo:        { bo: 'ཤོག་རྟགས་ཡོད་སར་ལོག', zh: '回到书签', zht: '回到書籤', en: 'Go to bookmark' },
   bmMove:      { bo: 'ཤོག་རྟགས་འདིར་སྤོ།', zh: '书签移到这里', zht: '書籤移到這裡', en: 'Move bookmark here' },

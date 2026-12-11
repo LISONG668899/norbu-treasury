@@ -1164,7 +1164,7 @@ body:has(.pk-size.open) .pk-bm-fab-wrap { display: none; }
 .pk-bm-fab {
   display: flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
-  background: var(--pk-ctl); color: var(--pk-ink-3); box-shadow: var(--pk-float); opacity: .92; cursor: pointer;
+  background: var(--pk-ctl); color: var(--pk-ink-3); box-shadow: var(--pk-float); opacity: 1; cursor: pointer;
 }
 .pk-bm-fab.on { color: var(--pk-gold-ink); opacity: 1; }
 .pk-bm-fab:hover { opacity: 1; color: var(--pk-gold-ink); }
@@ -1181,9 +1181,11 @@ body:has(.pk-size.open) .pk-bm-fab-wrap { display: none; }
 .pk-bm-menu .pk-bm-del { color: var(--pk-ink-3); }
 /* 正文里的书签符号 */
 .rz-text .pk-bm-mark { display: inline-flex; vertical-align: -0.2em; margin: 0 .35em 0 0; color: var(--pk-gold-ink); user-select: none; -webkit-user-select: none; }
-.rz-text .pk-bm-mark svg { width: 1em; height: 1.25em; }
+.rz-text .pk-bm-mark img, .rz-text .pk-bm-mark svg { width: 1em; height: 1.28em; }
 /* 底部提示 */
-.pk-bm-toast { cursor: default; padding-right: 10px; }
+.pk-bm-toast { cursor: default; padding-right: 10px; flex: none; }
+.pk-bm-toast span { overflow: visible; }
+.pk-bm-fab img { opacity: 1; }
 .pk-bm-ico { display: inline-flex; flex: none; }
 .pk-bm-top { flex: none; padding: 6px 12px; margin-right: 4px; border: 1px solid var(--pk-edge); border-radius: 999px; background: none; font-family: var(--font-bo), var(--font-ui); font-size: 14px; color: var(--pk-ink-2); cursor: pointer; white-space: nowrap; }
 .pk-bm-link { display: inline-flex; align-items: center; gap: 5px; }
