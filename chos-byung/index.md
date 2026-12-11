@@ -36,27 +36,37 @@ catalog:
       i18n: { zh: 多罗那他时轮法源, zht: 多羅那他時輪法源, en: "Taranatha's Origins of the Kalachakra Teachings" }
     - title: རྒྱུད་རྒྱལ་གཤིན་རྗེ་གཤེད་སྐོར་གྱི་ཆོས་འབྱུང་།
       link: /chos-byung/gshin-rje-rgyas-pa/
+      i18n: { zh: 续王大威德金刚法类源流, zht: 續王大威德金剛法類源流, en: "Origins of the Vajrabhairava Teachings, King of Tantras" }
     - title: དཔལ་གསང་བ་འདུས་པའི་དམ་པའི་ཆོས་བྱུང་བའི་ཚུལ་ལེགས་པར་བཤད་པ་ངོ་མཚར་རིན་པོ་ཆེའི་བང་མཛོད།
       link: /chos-byung/gsang-dus/
+      i18n: { zh: 吉祥密集正法源流善说·稀有宝藏, zht: 吉祥密集正法源流善說·稀有寶藏, en: "Origins of the Glorious Guhyasamāja Dharma: A Wondrous Treasury" }
     - title: དཔལ་འཁོར་ལོ་བདེ་མཆོག་གི་དམ་པའི་ཆོས་བྱུང་བའི་ཚུལ་ལེགས་པར་བཤད་པ་ཡིད་བཞིན་རིན་པོ་ཆེའི་ཕྲེང་བ་དགོས་འདོད་ཀུན་འབྱུང་།
       link: /chos-byung/bde-mchog-yid-bzhin/
+      i18n: { zh: 吉祥胜乐轮正法源流善说·能生一切所求如意宝鬘, zht: 吉祥勝樂輪正法源流善說·能生一切所求如意寶鬘, en: "Origins of the Glorious Cakrasaṃvara Dharma: A Wish-Fulfilling Jewel Garland" }
     - title: དཔལ་ས་སྐྱ་པའི་ཡབ་ཆོས་ཀྱི་ཉིང་ཁུ་འཁོར་ལོ་སྡོམ་པའི་དམ་པའི་ཆོས་བྱུང་བའི་ཚུལ་ལེགས་པར་བཤད་པ་བདེ་མཆོག་ཆོས་ཀུན་གསལ་བའི་ཉིན་བྱེད།
       link: /chos-byung/bde-mchog-sa-skya/
+      i18n: { zh: 吉祥萨迦派父法精髓·胜乐轮正法源流, zht: 吉祥薩迦派父法精髓·勝樂輪正法源流, en: "Origins of the Cakrasaṃvara Dharma, Heart of the Sakya Paternal Teachings" }
     - title: དཔལ་གཤིན་རྗེ་གཤེད་སྐོར་གྱི་དམ་པའི་ཆོས་བྱུང་བའི་ཚུལ་ལེགས་པར་བཤད་པ་འཇམ་དཔལ་ཆོས་ཀུན་གསལ་བའི་ཉིན་བྱེད།
       link: /chos-byung/gshin-rje-gshed/
+      i18n: { zh: 吉祥阎魔敌类正法源流, zht: 吉祥閻魔敵類正法源流, en: "Origins of the Glorious Yamāntaka Teachings" }
     - title: དཔལ་རྡོ་རྗེ་ནག་པོ་ཆེན་པོའི་ཟབ་མོའི་ཆོས་སྐོར་རྣམས་བྱུང་བའི་ཚུལ་ལེགས་པར་བཤད་པ་བསྟན་སྲུང་ཆོས་ཀུན་གསལ་བའི་ཉིན་བྱེད།
       link: /chos-byung/nag-po-chen-po/
+      i18n: { zh: 吉祥金刚大黑天甚深法类生起源流, zht: 吉祥金剛大黑天甚深法類生起源流, en: "Origins of the Profound Teachings of Glorious Vajra Mahākāla" }
     - title: བཀའ་གདམས་པ་རྣམས་ཀྱི་དམ་པའི་ཆོས་བྱུང་བའི་ཚུལ་ལེགས་པར་བཤད་པ་ངོ་མཚར་རྒྱ་མཚོ།
       link: /chos-byung/bka-gdams/
+      i18n: { zh: 噶当派正法源流善说·稀有大海, zht: 噶當派正法源流善說·稀有大海, en: "Origins of the Kadampa Dharma: A Wondrous Ocean" }
     - title: དཔལ་ལྡན་ས་སྐྱ་པའི་གདུང་རབས་རིན་པོ་ཆེ་ཇི་ལྟར་བྱོན་པའི་ཚུལ་གྱི་རྣམ་པར་ཐར་པ་ངོ་མཚར་རིན་པོ་ཆེའི་བང་མཛོད།
       link: /chos-byung/sa-skya-gdung-rabs/
       i18n: { zh: 萨迦世系史, zht: 薩迦世系史, en: "The Genealogy of the Sakya" }
     - title: མཁྱེན་བརྩེའི་ཆོས་འབྱུང་།
       link: /chos-byung/mkhyen-brtse/
+      i18n: { zh: 钦哲教法史, zht: 欽哲教法史, en: "Khyentse's History of the Dharma" }
     - title: བཀའ་བརྒྱུད་རིན་པོ་ཆེའི་ཆོས་འབྱུང་མིག་འབྱེད་འོད་སྟོང་།
       link: /chos-byung/bka-brgyud-mig-byed/
+      i18n: { zh: 噶举仁波切教法源流·启明千道日光, zht: 噶舉仁波切教法源流·啟明千道日光, en: "History of the Precious Kagyu: Thousand-Rayed Light that Opens the Eyes" }
     - title: འབའ་རོམ་བཀའ་བརྒྱུད་ཀྱི་རྣམ་ཐར་ཆོས་འབྱུང་མདོར་བསྡུས་གསལ་བྱེད་སྒྲོན་མེ།
       link: /chos-byung/ba-rom/
+      i18n: { zh: 巴绒噶举解脱传与法源略叙·明灯, zht: 巴絨噶舉解脫傳與法源略敘·明燈, en: "Lives and Dharma Origins of the Barom Kagyu in Brief: A Lamp" }
     - title: གུ་བཀྲའི་ཆོས་འབྱུང་།
       link: /chos-byung/gu-bkra/
       i18n: { zh: 古扎佛教史, zht: 古紮佛教史, en: "Guru Tashi's History of the Nyingma" }
