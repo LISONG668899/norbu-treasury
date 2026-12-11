@@ -1148,3 +1148,9 @@ mark.pk-hl.is-cur { background: rgba(226, 184, 92, .52); }
 .pk-lastread-in { display: inline-block; margin: 0 4px; vertical-align: middle; user-select: none; -webkit-user-select: none; }
 .pk-lastread-in span { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 999px; background: rgba(95, 127, 140, .13); color: var(--pk-gold-ink); font-family: var(--font-bo), var(--font-ui); font-size: 12px; line-height: 1.7; white-space: nowrap; }
 .pk-lastread-in span::before { content: ''; width: 7px; height: 10px; background: currentColor; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+
+/* 长篇提速（2026-12-11）：正文各段只在快要滚到眼前时才排版、绘制（content-visibility）。
+   几 MB 的长篇在手机上整篇排版要很久，这样打开、跳到搜索关键词都几乎不用等；
+   页内查找、选取复制不受影响。contain-intrinsic-size 的 auto 让排过的段落记住真实高度。 */
+.rz-text > p, .rz-text > div, .rz-text > h2, .rz-text > h3 { content-visibility: auto; contain-intrinsic-size: auto 2.2em; }
+@media print { .rz-text > * { content-visibility: visible !important; } }

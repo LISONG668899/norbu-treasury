@@ -3,7 +3,7 @@
 // 外壳用 VitePress 生成的 404.html（它有完整的页眉、页脚和脚本）；
 // 浏览器里由 TextReader.vue 读出嵌入的正文显示，不必再请求一次。
 // ============================================================
-import { getText, okKey } from '../api/_r2.js'
+import { okKey } from '../api/_r2.js'
 
 const SITE = 'པད་མ་དཀར་པོའི་རིག་མཛོད།'
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
@@ -20,27 +20,37 @@ async function shell(request, env) {
   return null
 }
 
+// 篇名在文件开头：{"title":"…","html":"…"}（scripts/texts.mjs 写成这样）——只取篇名，不解析整篇
+function titleOf(raw) {
+  const m = raw.slice(0, 4000).match(/^\{"title":("(?:[^"\\]|\\.)*")/)
+  try { return m ? JSON.parse(m[1]) : '' } catch { return '' }
+}
+
 export async function onRequestGet({ request, env, params }) {
   const parts = Array.isArray(params.path) ? params.path : [params.path || '']
   const key = parts.join('/').replace(/(\.html)?\/?$/, '')
-  const doc = okKey(key) ? await getText(env, key) : null
-  let html = await shell(request, env)
+  // 正文原样取出（几 MB 的长篇也不在服务器上解析、重组 JSON，免得拖慢）
+  const obj = okKey(key) && env.TEXTS ? await env.TEXTS.get(`texts/${key}.json`) : null
+  const [raw, shellHtml] = await Promise.all([obj ? obj.text() : null, shell(request, env)])
+  let html = shellHtml
   if (!html) return new Response('Not found', { status: 404 })
-  if (!doc) {
+  if (!raw) {
     return new Response(html, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } })
   }
-  const plain = doc.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)
+  const title = titleOf(raw)
+  // 摘要：只看开头一小段
+  const head = raw.slice(0, 6000).replace(/^\{"title":"(?:[^"\\]|\\.)*","html":"/, '')
+    .replace(/\\u003c/g, '<').replace(/\\n/g, ' ').replace(/\\"/g, '"').replace(/"\}\s*$/, '')
+  const plain = head.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)
+  // 嵌进网页时 “<” 必须转义（texts.mjs 已在生成时转好；旧文件才需要在这里转）
+  const data = raw.indexOf('<') >= 0 ? raw.replace(/</g, '\\u003c') : raw
   html = html
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(doc.title)} | ${SITE}</title>`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)} | ${SITE}</title>`)
     .replace(/<meta name="description"[^>]*>/, '')
     .replace('</head>', `<meta name="description" content="${esc(plain)}">\n</head>`)
-    .replace(
-      '</body>',
-      `<script id="pk-text-data" type="application/json" data-key="${esc(key)}">` +
-        JSON.stringify(doc).replace(/</g, '\\u003c') +
-        '</script>\n</body>'
-    )
-  return new Response(html, {
+  const i = html.lastIndexOf('</body>')
+  const out = html.slice(0, i) + `<script id="pk-text-data" type="application/json" data-key="${esc(key)}">` + data + '</script>\n' + html.slice(i)
+  return new Response(out, {
     status: 200,
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' }
   })

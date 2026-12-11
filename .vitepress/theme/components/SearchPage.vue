@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { prefetchText } from '../text-fetch'
 // 全文搜索结果页：/search/?q=关键词&s=范围
 // · 顶部一行：全站（或所选范围内）共几处、见于几篇
 // · “搜索范围”：按网站目录生成的勾选树（文集 → 函），每项旁边显示该处命中的篇数，没有命中的变淡
@@ -184,7 +185,7 @@ function go(id: number) { router.go(href(id)) }
       <p v-if="!busy && !err && !hits.length" class="pk-empty">{{ t('noResult') }}</p>
       <ol v-else-if="!busy" class="pk-ft-list">
         <li v-for="h in hits.slice(0, shown)" :key="h.id">
-          <a class="pk-ft-hit" :href="href(h.id)" @click.prevent="go(h.id)">
+          <a class="pk-ft-hit" :href="href(h.id)" @click.prevent="go(h.id)" @pointerdown="prefetchText(keyOf(h.id))" @mouseenter="prefetchText(keyOf(h.id))" @focus="prefetchText(keyOf(h.id))">
             <span class="pk-ft-hit-title">{{ docs[h.id] && docs[h.id][1] }}</span>
             <span class="pk-ft-hit-path">{{ crumbs(h.id) }}</span>
             <span class="pk-ft-hit-n">{{ t('ftTimes', { n: h.n }) }}</span>

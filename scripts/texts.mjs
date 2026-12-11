@@ -235,7 +235,8 @@ function* build() {
   try { if (process.env.SEARCH_DOCS_OLD) prevDocs = JSON.parse(fs.readFileSync(process.env.SEARCH_DOCS_OLD, 'utf8')) } catch {}
   const idx = new SearchIndex(prevDocs)
   for (const it of sourceItems()) {
-    yield [`texts/${it.key}.json`, JSON.stringify({ title: it.title, html: it.html })]
+    // “<” 写成 \u003c（仍是合法 JSON）：/t/ 页把正文原样嵌进网页时不必再逐字转义
+    yield [`texts/${it.key}.json`, JSON.stringify({ title: it.title, html: it.html }).replace(/</g, '\\u003c')]
     idx.add(it.key, it.title, it.html)
     const dir = it.key.includes('/') ? it.key.slice(0, it.key.lastIndexOf('/')) : ''
     ;(lists[dir] ||= []).push({ title: it.title, link: `/t/${it.key}`, order: it.order, key: it.key })

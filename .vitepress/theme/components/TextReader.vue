@@ -9,6 +9,7 @@ import { highlight } from '../search-engine.js'
 import { useRoute } from 'vitepress'
 import { rootPathOf, useI18n } from '../i18n'
 import { isTextPath, textKey, textTitle } from '../textmode'
+import { fetchText } from '../text-fetch'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -70,11 +71,27 @@ function placeLastRead(ask: boolean) {
   else if (ask) { resumeAsk.value = { pct: r.pct }; clearTimeout(askTimer); askTimer = window.setTimeout(() => (resumeAsk.value = null), 12000) }
 }
 let askTimer: number | undefined
-function toLast(behavior: ScrollBehavior = 'smooth') {
+function toLast(_behavior: ScrollBehavior = 'smooth') {
   resumeAsk.value = null
   if (!lastEl) return
-  const y = lastEl.getBoundingClientRect().top + window.scrollY - headerH() - 12
-  window.scrollTo({ top: Math.max(0, y), behavior })
+  const el = lastEl
+  const go = (b: ScrollBehavior) => window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerH() - 12), behavior: b })
+  // 段落只在快看到时才排版（content-visibility），远处的位置是估计的：直接跳，再连对几次
+  go('auto')
+  const fix = (n: number) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (Math.abs(el.getBoundingClientRect().top - headerH() - 12) > 24 && n > 1) { go('auto'); fix(n - 1) }
+  }))
+  fix(4)
+}
+/** 直接跳到某处后，等两帧再看是否在屏幕中间，偏了就再跳（最多 4 次） */
+function centerOn(el: HTMLElement, tries = 4) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const r = el.getBoundingClientRect()
+    if (Math.abs(r.top + r.height / 2 - window.innerHeight / 2) > 40 && tries > 1) {
+      el.scrollIntoView({ block: 'center', behavior: 'auto' })
+      centerOn(el, tries - 1)
+    }
+  }))
 }
 let saveTimer: number | undefined
 function onScroll() {
@@ -100,7 +117,12 @@ function jump(i: number) {
   cur.value = (i + n) % n
   const m = marks.value[cur.value]
   m.classList.add('is-cur')
-  m.scrollIntoView({ block: 'center', behavior: cur.value === 0 && i === 0 ? 'auto' : 'smooth' })
+  // 正文的段落只在快要看到时才排版（content-visibility），远处的位置是估计的：
+  // 近处（一屏半以内）平滑滚过去；远处直接跳，再连对几次，直到关键词停在屏幕中间
+  const r = m.getBoundingClientRect()
+  const near = Math.abs(r.top - window.innerHeight / 2) < window.innerHeight * 1.5 && !(cur.value === 0 && i === 0)
+  m.scrollIntoView({ block: 'center', behavior: near ? 'smooth' : 'auto' })
+  if (!near) centerOn(m)
 }
 function clearHl() {
   for (const m of marks.value) m.replaceWith(document.createTextNode(m.textContent || ''))
@@ -133,10 +155,8 @@ async function load() {
   }
   // 2) 向服务器取
   try {
-    const r = await fetch(`/api/text?k=${encodeURIComponent(key)}`)
-    if (r.status === 404) { state.value = 'missing'; return }
-    if (!r.ok) throw new Error(String(r.status))
-    const d = (await r.json()) as Doc
+    const d = await fetchText(key)       // 搜索结果上按下时可能已经开始取了
+    if (!d) { state.value = 'missing'; return }
     if (textKey(route.path) !== key) return
     cache.set(key, d)
     show(d)
