@@ -42,7 +42,7 @@ catalog:
       i18n: { zh: 吉祥密集正法源流善说·稀有宝藏, zht: 吉祥密集正法源流善說·稀有寶藏, en: "Origins of the Glorious Guhyasamāja Dharma: A Wondrous Treasury" }
     - title: དཔལ་འཁོར་ལོ་བདེ་མཆོག་གི་དམ་པའི་ཆོས་བྱུང་བའི་ཚུལ་ལེགས་པར་བཤད་པ་ཡིད་བཞིན་རིན་པོ་ཆེའི་ཕྲེང་བ་དགོས་འདོད་ཀུན་འབྱུང་།
       link: /chos-byung/bde-mchog-yid-bzhin/
-      i18n: { zh: 吉祥胜乐轮正法源流善说·能生一切所求如意宝鬘, zht: 吉祥勝樂輪正法源流善說·能生一切所求如意寶鬘, en: "Origins of the Glorious Cakrasaṃvara Dharma: A Wish-Fulfilling Jewel Garland" }
+      i18n: { zh: 吉祥胜乐轮正法源流善说·能生一切所求如意宝鬘, zht: 吉祥勝樂輪正法源流善說·能生一切所求如意寶鬘, en: "Origins of the Glorious Cakrasaṃvara Dharma: A Wish-Fulfilling Jewel Garland that Yields All One Seeks" }
     - title: དཔལ་ས་སྐྱ་པའི་ཡབ་ཆོས་ཀྱི་ཉིང་ཁུ་འཁོར་ལོ་སྡོམ་པའི་དམ་པའི་ཆོས་བྱུང་བའི་ཚུལ་ལེགས་པར་བཤད་པ་བདེ་མཆོག་ཆོས་ཀུན་གསལ་བའི་ཉིན་བྱེད།
       link: /chos-byung/bde-mchog-sa-skya/
       i18n: { zh: 吉祥萨迦派父法精髓·胜乐轮正法源流, zht: 吉祥薩迦派父法精髓·勝樂輪正法源流, en: "Origins of the Cakrasaṃvara Dharma, Heart of the Sakya Paternal Teachings" }
@@ -63,10 +63,10 @@ catalog:
       i18n: { zh: 钦哲教法史, zht: 欽哲教法史, en: "Khyentse's History of the Dharma" }
     - title: བཀའ་བརྒྱུད་རིན་པོ་ཆེའི་ཆོས་འབྱུང་མིག་འབྱེད་འོད་སྟོང་།
       link: /chos-byung/bka-brgyud-mig-byed/
-      i18n: { zh: 噶举仁波切教法源流·启明千道日光, zht: 噶舉仁波切教法源流·啟明千道日光, en: "History of the Precious Kagyu: Thousand-Rayed Light that Opens the Eyes" }
+      i18n: { zh: 噶举仁波切教法源流·启明千道日光, zht: 噶舉仁波切教法源流·啟明千道日光, en: "History of the Precious Kagyu: A Thousand Rays of Light that Open the Eyes" }
     - title: འབའ་རོམ་བཀའ་བརྒྱུད་ཀྱི་རྣམ་ཐར་ཆོས་འབྱུང་མདོར་བསྡུས་གསལ་བྱེད་སྒྲོན་མེ།
       link: /chos-byung/ba-rom/
-      i18n: { zh: 巴绒噶举解脱传与法源略叙·明灯, zht: 巴絨噶舉解脫傳與法源略敘·明燈, en: "Lives and Dharma Origins of the Barom Kagyu in Brief: A Lamp" }
+      i18n: { zh: 巴绒噶举解脱传与法源略叙·明灯, zht: 巴絨噶舉解脫傳與法源略敘·明燈, en: "Lives and Dharma Origins of the Barom Kagyu in Brief: A Clarifying Lamp" }
     - title: གུ་བཀྲའི་ཆོས་འབྱུང་།
       link: /chos-byung/gu-bkra/
       i18n: { zh: 古扎佛教史, zht: 古紮佛教史, en: "Guru Tashi's History of the Nyingma" }
