@@ -93,6 +93,24 @@ export function fixBreaks(html) {
     if (!b.inner.trim()) { b.drop = true; continue }
     prev = b; adjacent = true
   }
+  // 篇末的短句（“།།”“མངྒ་ལཾ།།”“དགེའོ།།”之类，各自成段）：接到最后一段正文的末尾，不单独成行
+  // 正文中间只有垂符的段（“།།”）也接到上一段末尾
+  const plain = (b) => b.inner.replace(/<[^>]+>/g, '').trim()
+  const live = blocks.filter((b) => !b.drop && !(b.tag === 'div' && /\brz-folio\b/.test(b.cls)))
+  let k = live.length - 1
+  const tail = []
+  while (k > 0 && live[k].tag === 'p' && /^bo(\s|$)/.test(live[k].cls) && plain(live[k]).length <= 40) tail.unshift(live[k--])
+  if (tail.length && k >= 0 && isText(live[k]) && plain(live[k]).length > 40) {
+    const t = live[k]
+    t.inner = t.inner.replace(/\s+$/, '') + ' ' + tail.map((b) => b.inner.trim()).join(' ')
+    t.dirty = true
+    for (const b of tail) b.drop = true
+  }
+  for (let i = 1; i < live.length; i++) {
+    const b = live[i], p = live[i - 1]
+    if (b.drop || p.drop || !isText(b) || !isText(p)) continue
+    if (/^[།༎\s]+$/.test(plain(b))) { p.inner = p.inner.replace(/\s+$/, '') + ' ' + plain(b); p.dirty = true; b.drop = true; live[i] = p }
+  }
   let out = '', at = 0
   for (const b of blocks) {
     if (!b.drop && !b.dirty) continue
