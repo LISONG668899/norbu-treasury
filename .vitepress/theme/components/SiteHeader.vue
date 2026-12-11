@@ -60,7 +60,7 @@ function onToggleSave() {
   refreshSaved()
 }
 
-// 读到哪里：由 TextReader.vue 记录与恢复（不论收藏与否，见 reading.ts）
+// 书签：由 TextReader.vue 放置与恢复（读者手动放，见 reading.ts）
 
 // 进入某语言网址时，记住这个语言（经文页的按钮随之显示该语言）
 function rememberLocale() {

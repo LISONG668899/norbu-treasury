@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { loadReading, reading, readPct } from '../reading'
+import { bookmarks, loadBookmarks, BM_SVG } from '../reading'
 // 目录：内容写在各页 frontmatter 的 catalog 里，不必改代码。
 //
 //   catalog:
@@ -113,10 +113,10 @@ onMounted(loadRemote)
 watch(() => route.path, loadRemote)
 const showShrines = computed(() => style.value === 'shrine' && volumes.value.length >= 2)
 
-// 阅读进度（reading.ts）：清单里读过的经文显示一条细进度线
-const readMap = ref<Map<string, number>>(new Map())
-onMounted(() => { loadReading(); readMap.value = new Map(reading.value.map((r) => [r.path, Math.max(3, readPct(r))])) })
-const readPctOf = (link: string) => readMap.value.get(link.replace(/\.html$/, '')) || 0
+// 书签（reading.ts）：读者放了书签的经文，名字旁有个小书签符号
+const bmSet = ref<Set<string>>(new Set())
+onMounted(() => { loadBookmarks(); bmSet.value = new Set(bookmarks.value.map((r) => r.path)) })
+const hasBm = (link: string) => bmSet.value.has(link.replace(/\.html$/, ''))
 </script>
 
 <template>
@@ -159,8 +159,8 @@ const readPctOf = (link: string) => readMap.value.get(link.replace(/\.html$/, ''
         :href="it.link ? withBase(it.link) : undefined"
       >
         <span class="pk-item-name" :class="{ 'is-bo': /[\u0F00-\u0FFF]/.test(name(it.title, it.i18n)) }">{{ name(it.title, it.i18n) }}</span>
-        <!-- 读过的经文：底边一条细进度线（读到的百分比） -->
-        <span v-if="it.link && readPctOf(it.link)" class="pk-item-read" :title="t('readPct', { p: readPctOf(it.link) })"><i :style="{ width: readPctOf(it.link) + '%' }"></i></span>
+        <!-- 放了书签的经文：右侧一个小书签符号 -->
+        <span v-if="it.link && hasBm(it.link)" class="pk-item-bm" :title="t('bookmark')" v-html="BM_SVG(16)"></span>
       </component>
       <!-- 内容未定的位置先画空框：catalog.slots = 框的总数（已有的条目算在内），框里不写字 -->
       <span v-for="i in Math.max(0, slots - listItems.length)" :key="'s' + i" class="pk-item is-slot" aria-hidden="true"></span>

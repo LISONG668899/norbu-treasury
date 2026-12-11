@@ -4,7 +4,7 @@
 // · 在网站里点进来时，向 /api/text 取正文。
 // 外观与原来的经文页相同：正文放在 .rz-text 里，页眉显示“翻译”“收藏”按钮。
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { blocksOf, getReading, insertAt, loadReading, setReading, topPos } from '../reading'
+import { BM_SVG, blocksOf, getBookmark, hereHasBookmark, insertAt, loadBookmarks, removeBookmark, setBookmark, topPos } from '../reading'
 import { highlight } from '../search-engine.js'
 import { useRoute } from 'vitepress'
 import { rootPathOf, useI18n } from '../i18n'
@@ -36,53 +36,97 @@ function show(d: Doc) {
       marks.value = highlight(body.value!, hl)
       if (marks.value.length && !location.hash) jump(0)
     }
-    placeLastRead(!hl)
+    placeBookmark(!hl)
   })
 }
 
-// ---------- 读到哪里（不论收藏与否都记，见 reading.ts） ----------
-// · 正文里在上次读到的那一段前面插一条细线“上次读到这里”
-// · 打开时底部浮出“接着上次读 · 读到 xx%”，点一下就到；从“收藏 / 最近阅读”点“继续阅读”（#resume）进来则直接到
-// · 一边读一边记（停下滚动约 1 秒记一次）
-const resumeAsk = ref<{ pct: number } | null>(null)
-let lastEl: HTMLElement | null = null
+// ---------- 书签（读者手动放，见 reading.ts） ----------
+// · 右下角“字号”按钮上方的书签按钮：没有书签时，点一下就把书签放在当前屏幕顶部读到的那一行
+// · 已有书签时，点按钮弹出：回到书签 / 书签移到这里 / 删除书签
+// · 再打开这一篇（不是从搜索结果点进来）就直接回到书签处，底部提示“已回到书签处”，可点“从头读”
+// · 正文里书签所在处显示书签符号
 const here = () => rootPathOf(route.path)   // 与收藏用同一种写法
 const headerH = () => (document.querySelector('.pk-sticky') as HTMLElement | null)?.getBoundingClientRect().bottom || 0
-function placeLastRead(ask: boolean) {
-  resumeAsk.value = null
-  lastEl = null
-  loadReading()
-  const r = getReading(here())
-  const root = body.value
-  if (!r || !root) return
-  const bs = blocksOf(root)
-  let i = r.para
-  if (i < 0) i = Math.round((r.pct / 100) * (bs.length - 1))   // 旧记录只有百分比
-  const off = r.para >= 0 ? r.off || 0 : 0
-  if (i < 0 || i >= bs.length || (i === 0 && off === 0) || r.pct >= 100) return   // 还在开头或已读完：不必提示
-  // 段落开头：整行一条细线；段落中间：正文里插一枚小书签
-  const mk = document.createElement(off > 0 ? 'span' : 'div')
-  mk.className = off > 0 ? 'pk-lastread-in' : 'pk-lastread'
-  mk.setAttribute('role', 'note')
-  mk.innerHTML = `<span>${t('lastHere')}</span>`
-  insertAt(bs[i], off, mk)
-  lastEl = mk
-  if (location.hash === '#resume') { const go = () => toLast('auto'); const f = (document as any).fonts; f?.ready ? f.ready.then(go) : setTimeout(go, 200) }
-  else if (ask) { resumeAsk.value = { pct: r.pct }; clearTimeout(askTimer); askTimer = window.setTimeout(() => (resumeAsk.value = null), 12000) }
+const bmMenu = ref(false)
+const toast = ref<'' | 'placed' | 'back' | 'removed'>('')
+let toastTimer: number | undefined
+function say(k: typeof toast.value, ms = 4000) {
+  toast.value = k
+  clearTimeout(toastTimer)
+  toastTimer = window.setTimeout(() => (toast.value = ''), ms)
 }
-let askTimer: number | undefined
-function toLast(_behavior: ScrollBehavior = 'smooth') {
-  resumeAsk.value = null
-  if (!lastEl) return
-  const el = lastEl
-  const go = (b: ScrollBehavior) => window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerH() - 12), behavior: b })
-  // 段落只在快看到时才排版（content-visibility），远处的位置是估计的：直接跳，再连对几次
-  go('auto')
+let markEl: HTMLElement | null = null
+
+/** 把书签符号放进正文；返回符号元素 */
+function drawMark(): HTMLElement | null {
+  markEl?.remove()
+  markEl = null
+  const r = getBookmark(here())
+  hereHasBookmark.value = !!r
+  const root = body.value
+  if (!r || !root) return null
+  const bs = blocksOf(root)
+  if (r.para < 0 || r.para >= bs.length) return null
+  const mk = document.createElement('span')
+  mk.className = 'pk-bm-mark'
+  mk.setAttribute('role', 'img')
+  mk.setAttribute('aria-label', t('bookmark'))
+  mk.innerHTML = BM_SVG(20)
+  insertAt(bs[r.para], r.off || 0, mk)
+  markEl = mk
+  return mk
+}
+/** 跳到书签处（段落只在快看到时才排版，远处位置是估计的：直接跳，再连对几次） */
+function toMark() {
+  const el = markEl
+  if (!el) return
+  const go = () => window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerH() - 16), behavior: 'auto' })
+  go()
   const fix = (n: number) => requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (Math.abs(el.getBoundingClientRect().top - headerH() - 12) > 24 && n > 1) { go('auto'); fix(n - 1) }
+    if (Math.abs(el.getBoundingClientRect().top - headerH() - 16) > 24 && n > 1) { go(); fix(n - 1) }
   }))
   fix(4)
 }
+/** 打开一篇时：有书签就画出来；不是从搜索结果来的，就直接回到书签处 */
+function placeBookmark(jumpTo: boolean) {
+  bmMenu.value = false
+  toast.value = ''
+  loadBookmarks()
+  const mk = drawMark()
+  if (!mk || !jumpTo) return
+  const f = (document as any).fonts
+  const go = () => { toMark(); if (location.hash !== '#bm') say('back', 6000); else history.replaceState(history.state, '', location.pathname + location.search) }
+  f?.ready ? f.ready.then(() => requestAnimationFrame(go)) : setTimeout(go, 200)
+}
+function putHere() {
+  const root = body.value
+  if (!root) return
+  bmMenu.value = false
+  markEl?.remove(); markEl = null      // 先拿掉旧符号，免得算字数时受影响
+  const [para, off] = topPos(root, headerH())
+  const max = document.documentElement.scrollHeight - window.innerHeight
+  const pct = max <= 48 ? 100 : Math.max(0, Math.min(100, Math.round((window.scrollY / max) * 100)))
+  setBookmark(here(), textTitle.value, para, off, pct)
+  drawMark()
+  say('placed', 2500)
+}
+function goBookmark() { bmMenu.value = false; toast.value = ''; toMark() }
+function delBookmark() {
+  bmMenu.value = false
+  removeBookmark(here())
+  drawMark()
+  say('removed', 2500)
+}
+function onBmButton() {
+  if (state.value !== 'ok') return
+  if (!getBookmark(here())) putHere()
+  else bmMenu.value = !bmMenu.value
+}
+function toTop() { toast.value = ''; window.scrollTo({ top: 0, behavior: 'auto' }) }
+/** 正文里的“段落”下标、off 在 content-visibility 下照样能算（只看文字，不看排版） */
+const ready = ref(false)
+onMounted(() => { ready.value = true })
+onBeforeUnmount(() => { clearTimeout(toastTimer); hereHasBookmark.value = false })
 /** 直接跳到某处后，等两帧再看是否在屏幕中间，偏了就再跳（最多 4 次） */
 function centerOn(el: HTMLElement, tries = 4) {
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -93,23 +137,6 @@ function centerOn(el: HTMLElement, tries = 4) {
     }
   }))
 }
-let saveTimer: number | undefined
-function onScroll() {
-  if (state.value !== 'ok' || !body.value) return
-  // 往下读了一屏，就不再打扰
-  if (resumeAsk.value && window.scrollY > window.innerHeight) resumeAsk.value = null
-  clearTimeout(saveTimer)
-  saveTimer = window.setTimeout(() => {
-    if (!body.value) return
-    const max = document.documentElement.scrollHeight - window.innerHeight
-    // 滚到底（手机上工具栏伸缩会差几十像素）：算读完
-    const pct = max <= 48 || max - window.scrollY <= 48 ? 100 : Math.round((window.scrollY / max) * 100)
-    const [para, off] = topPos(body.value, headerH())
-    setReading(here(), textTitle.value, para, off, Math.max(0, Math.min(100, pct)))
-  }, 900)
-}
-onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
-onBeforeUnmount(() => { window.removeEventListener('scroll', onScroll); clearTimeout(saveTimer); clearTimeout(askTimer) })
 function jump(i: number) {
   const n = marks.value.length
   if (!n) return
@@ -181,12 +208,24 @@ watch(() => route.path, load)
       <button type="button" :aria-label="t('hlNext')" :title="t('hlNext')" @click="jump(cur + 1)">›</button>
       <button type="button" class="pk-hl-x" :aria-label="t('hlClose')" :title="t('hlClose')" @click="clearHl">×</button>
     </div>
-    <div v-else-if="resumeAsk" class="pk-resume-ask" role="status">
-      <button type="button" class="pk-resume-go" @click="toLast()">
-        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v17l-6-4-6 4V4a1 1 0 0 1 1-1z" fill="currentColor" /></svg>
-        <span>{{ t('resumeAsk', { p: resumeAsk.pct }) }}</span>
-      </button>
-      <button type="button" class="pk-resume-x" :aria-label="t('close')" @click="resumeAsk = null">×</button>
+    <div v-else-if="toast" class="pk-resume-ask" role="status">
+      <span class="pk-resume-go pk-bm-toast">
+        <span class="pk-bm-ico" v-html="BM_SVG(18)"></span>
+        <span>{{ t(toast === 'placed' ? 'bmPlaced' : toast === 'removed' ? 'bmRemoved' : 'bmBack') }}</span>
+      </span>
+      <button v-if="toast === 'back'" type="button" class="pk-bm-top" @click="toTop">{{ t('bmTop') }}</button>
+      <button v-if="toast !== 'back'" type="button" class="pk-resume-x" :aria-label="t('close')" @click="toast = ''">×</button>
     </div>
+    <!-- 书签按钮：右下角“字号”按钮的上方 -->
+    <Teleport to="body">
+      <div v-if="ready && state === 'ok'" class="pk-bm-fab-wrap">
+        <div v-if="bmMenu" class="pk-bm-menu" role="menu">
+          <button type="button" role="menuitem" @click="goBookmark">{{ t('bmGo') }}</button>
+          <button type="button" role="menuitem" @click="putHere">{{ t('bmMove') }}</button>
+          <button type="button" role="menuitem" class="pk-bm-del" @click="delBookmark">{{ t('bmDel') }}</button>
+        </div>
+        <button type="button" class="pk-bm-fab" :class="{ on: hereHasBookmark }" :aria-label="hereHasBookmark ? t('bookmark') : t('bmAdd')" :title="hereHasBookmark ? t('bookmark') : t('bmAdd')" :aria-expanded="bmMenu" @click="onBmButton" v-html="BM_SVG(24)"></button>
+      </div>
+    </Teleport>
   </div>
 </template>

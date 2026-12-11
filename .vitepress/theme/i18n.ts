@@ -79,12 +79,18 @@ const UI: Record<string, Record<Lang, string>> = {
   searchHint:  { bo: 'འཚོལ།', zh: '搜索', zht: '搜尋', en: 'Search' },   // 搜索框左侧的提示字：简短
   searching:   { bo: 'འཚོལ་བཞིན་པ། …', zh: '正在搜索…', zht: '正在搜尋…', en: 'Searching…' },
   noResult:    { bo: 'འཚོལ་འབྲས་མ་རྙེད།', zh: '没有找到', zht: '沒有找到', en: 'No results' },
-  // 阅读进度（reading.ts）：不论收藏与否都记住读到哪里
-  lastHere:    { bo: 'སྔོན་ཐེངས་འདི་བར་དུ་བཀླགས།', zh: '上次读到这里', zht: '上次讀到這裡', en: 'You stopped here last time' },
-  resumeAsk:   { bo: 'སྔར་བཀླགས་སའི་མཐུད་ནས་ཀློག · {p}%', zh: '接着上次读 · 已读 {p}%', zht: '接著上次讀 · 已讀 {p}%', en: 'Continue where you left off · {p}%' },
-  recentRead:  { bo: 'ཉེ་ཆར་བཀླགས་པ།', zh: '最近阅读', zht: '最近閱讀', en: 'Recently read' },
-  readPct:     { bo: '{p}% བཀླགས།', zh: '已读 {p}%', zht: '已讀 {p}%', en: '{p}% read' },
-  clearRecent: { bo: 'ཐོ་འགོད་བསུབ།', zh: '清空记录', zht: '清空記錄', en: 'Clear history' },
+  // 书签（reading.ts）：读者手动放，回来时回到书签处
+  bookmark:    { bo: 'ཤོག་རྟགས།', zh: '书签', zht: '書籤', en: 'Bookmark' },
+  bmAdd:       { bo: 'ཤོག་རྟགས་འདིར་འཇོག', zh: '在这里放书签', zht: '在這裡放書籤', en: 'Bookmark this spot' },
+  bmPlaced:    { bo: 'ཤོག་རྟགས་བཞག་ཟིན།', zh: '书签已放好', zht: '書籤已放好', en: 'Bookmark placed' },
+  bmBack:      { bo: 'ཤོག་རྟགས་སར་ལོག', zh: '已回到书签处', zht: '已回到書籤處', en: 'Back at your bookmark' },
+  bmTop:       { bo: 'ཐོག་མ་ནས་ཀློག', zh: '从头读', zht: '從頭讀', en: 'Start from the top' },
+  bmGo:        { bo: 'ཤོག་རྟགས་ཡོད་སར་ལོག', zh: '回到书签', zht: '回到書籤', en: 'Go to bookmark' },
+  bmMove:      { bo: 'ཤོག་རྟགས་འདིར་སྤོ།', zh: '书签移到这里', zht: '書籤移到這裡', en: 'Move bookmark here' },
+  bmDel:       { bo: 'ཤོག་རྟགས་སུབ།', zh: '删除书签', zht: '刪除書籤', en: 'Remove bookmark' },
+  bmRemoved:   { bo: 'ཤོག་རྟགས་བསུབས་ཟིན།', zh: '书签已删除', zht: '書籤已刪除', en: 'Bookmark removed' },
+  bookmarks:   { bo: 'ཤོག་རྟགས།', zh: '书签', zht: '書籤', en: 'Bookmarks' },
+  bmPct:       { bo: '{p}% སར།', zh: '在全篇 {p}% 处', zht: '在全篇 {p}% 處', en: 'at {p}%' },
   close:       { bo: 'ཁ་རྒྱག', zh: '关闭', zht: '關閉', en: 'Close' },
   // 全文检索（search/ 页与搜索框）。{m} = 出现次数，{n} = 篇数
   ftRow:       { bo: 'དྲ་ཚིགས་ཡོངས། ཐེངས་ {m} · དཔེ་ཆ་ {n}', zh: '全站：{m} 处 · {n} 篇', zht: '全站：{m} 處 · {n} 篇', en: 'Whole site: {m} hits in {n} texts' },
@@ -139,10 +145,10 @@ const UI: Record<string, Record<Lang, string>> = {
     en: 'Saved items stay in this browser on this device only. We collect no reader data. They are lost if you switch devices or clear browser data, so export a copy to keep.'
   },
   savedHow:    {
-    bo: 'དཔེ་ཆ་ཀློག་སྐབས་ལག་མཛུབ་བམ་ཙི་གུས་ཚིག་ཚན་ཞིག་བདམས་ན་“AI ཡིག་སྒྱུར།”ཞེས་པའི་མཐེབ་གནོན་ཞིག་ཐོན་ཡོང་། ཡིག་སྒྱུར་ཐོན་རྗེས་“ཡིག་སྒྱུར་ཉར་ཚགས།”ལ་མནན་ན། ཚིག་ཚན་དེ་དང་ཡིག་སྒྱུར་གཉིས་ཀ་འདིར་ཉར་ཚགས་བྱེད་ཐུབ། དཔེ་ཆའི་ཤོག་ངོས་སྟེང་གི་“ཉར་ཚགས་སུ་འཇུག”ལ་མནན་ན་དཔེ་ཆ་ཧྲིལ་པོ་ཉར་ཚགས་བྱེད་ཐུབ། བཀླགས་པའི་དཔེ་ཆ་གང་ཡིན་རུང་ཉར་ཚགས་བྱས་མ་བྱས་མི་འདྲ་བར་གང་དུ་བཀླགས་པ་དྲན་པར་འཛིན་ཅིང་། ཡང་བསྐྱར་ཁ་ཕྱེ་དུས་“སྔར་བཀླགས་སའི་མཐུད་ནས་ཀློག”ཅེས་སྟོན།',
-    zh: '阅读经文时，用手指或鼠标选中一段藏文，会出现“AI 翻译”按钮；译文出来后点“收藏译文”，这一段原文和译文就会一起收进这里。在经文页面点“收藏”，可以收藏整部经典。您读过的经文，不论是否收藏，都会记住读到哪里：再打开时底部提示“接着上次读”，正文里也标出“上次读到这里”；下面“最近阅读”里点“继续阅读”可直接接着读。',
-    zht: '閱讀經文時，用手指或滑鼠選中一段藏文，會出現“AI 翻譯”按鈕；譯文出來後點“收藏譯文”，這一段原文和譯文就會一起收進這裡。在經文頁面點“收藏”，可以收藏整部經典。您讀過的經文，不論是否收藏，都會記住讀到哪裡：再打開時底部提示“接著上次讀”，正文裡也標出“上次讀到這裡”；下面“最近閱讀”裡點“繼續閱讀”可直接接著讀。',
-    en: 'While reading, select a passage of Tibetan with your finger or mouse and an “AI translation” button appears; once the translation shows, tap “Save translation” and the passage and its translation are kept here together. Tap “Save” on a text page to keep the whole text. Every text you read — saved or not — remembers where you stopped: reopening it offers “Continue where you left off”, the spot is marked in the text, and “Recently read” below takes you straight back.'
+    bo: 'དཔེ་ཆ་ཀློག་སྐབས་ལག་མཛུབ་བམ་ཙི་གུས་ཚིག་ཚན་ཞིག་བདམས་ན་“AI ཡིག་སྒྱུར།”ཞེས་པའི་མཐེབ་གནོན་ཞིག་ཐོན་ཡོང་། ཡིག་སྒྱུར་ཐོན་རྗེས་“ཡིག་སྒྱུར་ཉར་ཚགས།”ལ་མནན་ན། ཚིག་ཚན་དེ་དང་ཡིག་སྒྱུར་གཉིས་ཀ་འདིར་ཉར་ཚགས་བྱེད་ཐུབ། དཔེ་ཆའི་ཤོག་ངོས་སྟེང་གི་“ཉར་ཚགས་སུ་འཇུག”ལ་མནན་ན་དཔེ་ཆ་ཧྲིལ་པོ་ཉར་ཚགས་བྱེད་ཐུབ། ཀློག་བཞིན་པའི་སར་ཤོག་རྟགས་འཇོག་ན། གཡས་ཕྱོགས་འོག་གི་ཤོག་རྟགས་མཐེབ་གནོན་ལ་མནན། དཔེ་ཆ་དེ་ཡང་བསྐྱར་ཁ་ཕྱེ་དུས་ཤོག་རྟགས་ཡོད་སར་ཐད་ཀར་ལོག',
+    zh: '阅读经文时，用手指或鼠标选中一段藏文，会出现“AI 翻译”按钮；译文出来后点“收藏译文”，这一段原文和译文就会一起收进这里。在经文页面点“收藏”，可以收藏整部经典。想记住读到哪里，就点右下角的书签按钮，在当前位置放一枚书签；再打开这部经文时，会直接回到书签处。收藏、书签都由您自己决定，本站不会自动记录。',
+    zht: '閱讀經文時，用手指或滑鼠選中一段藏文，會出現“AI 翻譯”按鈕；譯文出來後點“收藏譯文”，這一段原文和譯文就會一起收進這裡。在經文頁面點“收藏”，可以收藏整部經典。想記住讀到哪裡，就點右下角的書籤按鈕，在當前位置放一枚書籤；再打開這部經文時，會直接回到書籤處。收藏、書籤都由您自己決定，本站不會自動記錄。',
+    en: 'While reading, select a passage of Tibetan with your finger or mouse and an “AI translation” button appears; once the translation shows, tap “Save translation” and the passage and its translation are kept here together. Tap “Save” on a text page to keep the whole text. To mark your place, tap the bookmark button at the bottom right; when you open that text again it goes straight back to your bookmark. Saving and bookmarks are entirely up to you — nothing is recorded automatically.'
   },
   exportAll:   { bo: 'ཕྱིར་འདྲེན།', zh: '导出全部', zht: '導出全部', en: 'Export all' },
   expPdf:      { bo: 'པར་འདེབས་སམ་ PDF', zh: '打印或存为 PDF', zht: '列印或存為 PDF', en: 'Print or save as PDF' },

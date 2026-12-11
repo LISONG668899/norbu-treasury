@@ -1,71 +1,59 @@
 // ============================================================
-// 阅读进度（不注册、不上传）：每篇读过的经文，不管收没收藏，都在读者自己浏览器里记下读到哪里。
-// 记的是“读到第几段”（正文里第几个段落），不是滚动比例——换了字号、换了屏幕宽窄，仍能回到同一段。
-// 每条：{ path, title, para: 段落序号, pct: 0–100 读到的大约百分比, at: 时间 }
-// 最多留最近读过的 300 篇；收藏页“最近阅读”、目录里的“已读 xx%”都从这里来。
+// 书签（不注册、不上传，只存在读者自己的浏览器里）：读者自己在读到的地方放书签，再打开这一篇时回到书签处。
+// 不再自动记录读过的经文——放不放书签、放在哪里，由读者决定。每篇最多一枚书签，再放就移过去。
+// 记的是“第几段、段里第几个字”，不是滚动比例——换了字号、换了屏幕宽窄，仍能回到同一处。
+// 每条：{ path, title, para, off, pct: 书签大约在全篇百分之几, at: 放书签的时间 }
+// “收藏”页的“书签”一栏、目录里经名旁的小书签都从这里来。
 // ============================================================
 import { ref } from 'vue'
 
-export interface ReadPos {
+export interface Bookmark {
   path: string
   title: string
-  para: number      // 段落序号（-1 = 旧记录，只有百分比）
-  off?: number      // 段落里的第几个字（屏幕顶部那一行的开头）；长段落也能准确回到那一行
-  pct: number      // 当前所在位置的百分比（用于“接着上次读”）
-  max?: number     // 读到过的最远处（目录进度线、收藏页按这个显示；往回翻不会把进度拉低）
+  para: number
+  off: number
+  pct: number
   at: number
 }
 
-const KEY = 'pk-reading'
-const MAX = 300
-export const reading = ref<ReadPos[]>([])
+const KEY = 'pk-bookmarks'
+export const bookmarks = ref<Bookmark[]>([])
+/** 当前打开的这一篇有没有书签（右下角按钮用） */
+export const hereHasBookmark = ref(false)
 
-export function loadReading() {
+export function loadBookmarks() {
   try {
     const raw = localStorage.getItem(KEY)
-    reading.value = raw ? JSON.parse(raw) : []
+    bookmarks.value = raw ? JSON.parse(raw) : []
   } catch {
-    reading.value = []
+    bookmarks.value = []
   }
-  // 旧版收藏里记的滚动比例：没有阅读记录的，转过来（只做一次）
-  try {
-    const old = JSON.parse(localStorage.getItem('pk-saved') || '[]')
-    let changed = false
-    for (const s of old) {
-      if (s.pos > 0.01 && !reading.value.some((r) => r.path === s.path)) {
-        reading.value.push({ path: s.path, title: s.title, para: -1, pct: Math.round(s.pos * 100), at: s.savedAt || 0 })
-        changed = true
-      }
-    }
-    if (changed) persist()
-  } catch {}
+  // 旧版自动记下的“读到哪里”（pk-reading）不再使用，清掉
+  try { localStorage.removeItem('pk-reading') } catch {}
 }
 function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(reading.value.slice(0, MAX))) } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify(bookmarks.value)) } catch {}
 }
-export const getReading = (path: string) => reading.value.find((r) => r.path === path)
-/** 显示用的阅读进度：读到过的最远处 */
-export const readPct = (r: ReadPos) => Math.max(r.pct || 0, r.max || 0)
+export const getBookmark = (path: string) => bookmarks.value.find((r) => r.path === path)
 
-export function setReading(path: string, title: string, para: number, off: number, pct: number) {
-  const old = getReading(path)
-  const rest = reading.value.filter((r) => r.path !== path)
-  const max = Math.max(pct, old ? readPct(old) : 0)
-  reading.value = [{ path, title: title || old?.title || '', para, off, pct, max, at: Date.now() }, ...rest].slice(0, MAX)
+export function setBookmark(path: string, title: string, para: number, off: number, pct: number) {
+  const old = getBookmark(path)
+  const rest = bookmarks.value.filter((r) => r.path !== path)
+  bookmarks.value = [{ path, title: title || old?.title || '', para, off, pct, at: Date.now() }, ...rest]
   persist()
 }
-export function removeReading(path: string) {
-  reading.value = reading.value.filter((r) => r.path !== path)
+export function removeBookmark(path: string) {
+  bookmarks.value = bookmarks.value.filter((r) => r.path !== path)
   persist()
 }
-export function clearReading() {
-  reading.value = []
-  persist()
-}
+
+/** 书签符号（圆圈里两条书签带） */
+export const BM_SVG = (size = 22) =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><circle cx="12" cy="12" r="9.7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.4 8.1h2.7v8.4l-1.35-.95-1.35.95zM12.9 8.1h2.7v8.4l-1.35-.95-1.35.95z" fill="currentColor"/></svg>`
 
 // ---------- 正文里的“段落”：.rz-text 下一层的块（标题、段落、偈颂、页码栏等） ----------
 export function blocksOf(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.children).filter((e) => !(e as HTMLElement).classList.contains('pk-lastread')) as HTMLElement[]
+  return Array.from(root.children).filter((e) => !(e as HTMLElement).classList.contains('pk-bm-mark')) as HTMLElement[]
 }
 /** 当前屏幕顶部（页眉下面）正在读的位置：[段落序号, 段内第几个字] */
 export function topPos(root: HTMLElement, headerH: number): [number, number] {
@@ -86,13 +74,13 @@ export function topPos(root: HTMLElement, headerH: number): [number, number] {
   pre.setStart(b, 0)
   pre.setEnd(node, o)
   let n = pre.toString().length
-  // 本页插着的“上次读到这里”标记不算字数
-  b.querySelectorAll('.pk-lastread-in').forEach((m) => { if (pre.intersectsNode(m)) n -= (m.textContent || '').length })
+  // 书签符号本身不算字数（它没有文字，这里只是保险）
+  b.querySelectorAll('.pk-bm-mark').forEach((m) => { if (pre.intersectsNode(m)) n -= (m.textContent || '').length })
   return [i, Math.max(0, n)]
 }
 /** 在段落里第 off 个字的位置（往前退到最近的断句处）插入标记元素 */
 export function insertAt(block: HTMLElement, off: number, el: HTMLElement) {
-  if (off <= 0) { block.before(el); return }
+  if (off <= 0) { block.prepend(el); return }
   const w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
   let n: Text | null, left = off
   while ((n = w.nextNode() as Text | null)) {
