@@ -60,6 +60,9 @@ catalog:
     - title: གུ་བཀྲའི་ཆོས་འབྱུང་།
       link: /chos-byung/gu-bkra/
       i18n: { zh: 古扎佛教史, zht: 古紮佛教史, en: "Guru Tashi's History of the Nyingma" }
+    - title: དེབ་ཐེར་དཀར་པོ། དགེ་འདུན་ཆོས་འཕེལ།
+      link: /chos-byung/deb-dkar/
+      i18n: { zh: 根敦群培《白史》, zht: 根敦群培《白史》, en: "Gendun Chophel's White Annals" }
     - title: ཆོས་འབྱུང་མཁས་པའི་དགའ་སྟོན། སྟོད་ཆ།
       link: /chos-byung/mkhas-dga-stod/
       i18n: { zh: 贤者喜宴（上）, zht: 賢者喜宴（上）, en: "A Feast for the Learned, Part 1" }
