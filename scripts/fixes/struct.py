@@ -4,7 +4,10 @@ def rd(f): return open(f,encoding='utf-8').read()
 def body_txt(s): return re.sub(r'\s+',' ',re.sub(r'<[^>]+>','',s.split('\n---\n',1)[-1])).strip()
 def tib(s): return len(re.findall('[ༀ-࿿]',s))
 removed=[];retitled=[];merged=[]
-def gitrm(f): subprocess.run(['git','-C',R,'rm','-q','-f',f[len(R)+1:]],check=True); removed.append(f[len(R)+1:])
+def gitrm(f):
+    r=subprocess.run(['git','-C',R,'rm','-q','-f',f[len(R)+1:]],capture_output=True)
+    if r.returncode and os.path.exists(f): os.remove(f)
+    removed.append(f[len(R)+1:])
 # 1. shakya-chokden first-of-volume "དཀར་ཆག"
 for f in sorted(glob.glob(f'{R}/texts/gsung-bum/shakya-chokden/v*/001.md')):
     s=rd(f)

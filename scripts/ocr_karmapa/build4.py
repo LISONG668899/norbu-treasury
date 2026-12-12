@@ -41,6 +41,7 @@ for i,it in enumerate(leaves):
         k,lines,flat,t=P[n]
         if k in('vollabel','picture'): continue
         if k=='short' and re.search(r'བཞུགས|ཞུགས',flat) and n<=s+1 and score(flat)>0: title_page=n; continue
+        if n==s and t<250 and (e-s)>=1: title_page=title_page or n; continue   # title page (single-line box), OCR usually garbled
         txt=' '.join(lines)
         if n==s and prev_end==s:       # shared first page: take from last section marker
             m=list(re.finditer(r'[༄༈]',txt)); txt=txt[m[-1].start():] if m else ''
