@@ -1,6 +1,13 @@
 # stream splitter for miscellany volumes: item starts on shared pages located at section markers
 import sys,os,re,json
 import pyewts; conv=pyewts.pyewts()
+def J(parts):
+    o=''
+    for x in parts:
+        x=x.strip()
+        if not x: continue
+        o=x if not o else (o+x if o.endswith('་') else o+' '+x)
+    return o
 d=sys.argv[1]; outline=json.load(open(sys.argv[2]))
 src=open('/home/claude/ocr/build4.py').read()
 exec(src[src.index("L=json.load"):src.index("ids={x['id']")])   # builds P
@@ -18,7 +25,7 @@ for n in range(first,last+2):
     k,lines,flat,t=P[n]
     if k in('vollabel','picture'): continue
     if k=='short' and re.search(r'བཞུགས|ཞུགས',flat) and score(flat)>0: continue
-    S+=' '.join(lines)+' '
+    S=J([S,J(lines)])+' '
 MK=re.compile(r'[༄༈]|རྒྱ་གར་སྐད')
 starts=[];merged=0
 for i,it in enumerate(leaves):

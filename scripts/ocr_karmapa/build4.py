@@ -1,6 +1,13 @@
 # leaf-item splitter: uses outline leaf nodes (page ranges) and splits shared pages at the last ༄/༈ marker
 import sys,os,re,json
 import pyewts; conv=pyewts.pyewts()
+def J(parts):
+    o=''
+    for x in parts:
+        x=x.strip()
+        if not x: continue
+        o=x if not o else (o+x if o.endswith('་') else o+' '+x)
+    return o
 d=sys.argv[1]; outline=json.load(open(sys.argv[2]))
 L=json.load(open(f'{d}/list.json')); N=len(L)
 TIB=re.compile(r'[ༀ-࿿]')
@@ -42,13 +49,13 @@ for i,it in enumerate(leaves):
         if k in('vollabel','picture'): continue
         if k=='short' and re.search(r'བཞུགས|ཞུགས',flat) and n<=s+1 and score(flat)>0: title_page=n; continue
         if n==s and t<250 and (e-s)>=1: title_page=title_page or n; continue   # title page (single-line box), OCR usually garbled
-        txt=' '.join(lines)
+        txt=J(lines)
         if n==s and prev_end==s:       # shared first page: take from last section marker
             m=list(re.finditer(r'[༄༈]',txt)); txt=txt[m[-1].start():] if m else ''
         if nxt and n==e and nxt['page']==e:  # shared last page: cut before last marker
             m=list(re.finditer(r'[༄༈]',txt)); txt=txt[:m[-1].start()] if m else txt
         body.append(txt)
-    b=''.join(x if x.endswith(' ') else x for x in body)
+    b=J(body)
     b=re.sub(r'^[༄༅༈\s།]+','',b)
     w={'title':conv.toUnicode(it['label'].strip('/ ').strip()),'ocr_title':P[title_page][2] if title_page else '','body':b,'outline':[s,e],'idx':it['idx']}
     if len(b)<30: print('EMPTY',it['idx'],s,e,w['title'][:50]); 
