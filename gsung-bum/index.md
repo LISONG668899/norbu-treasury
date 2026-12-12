@@ -24,9 +24,9 @@ catalog:
     - title: འཇམ་དབྱངས་མཁྱེན་བརྩེའི་གསུང་འབུམ།
       link: /gsung-bum/khyentse-wangpo/
       i18n: { zh: 蒋扬钦哲旺波文集, zht: 蔣揚欽哲旺波文集, en: "Collected Works of Jamyang Khyentse Wangpo" }
-    - title: ཀོང་སྤྲུལ་རིན་པོ་ཆེའི་གསུང་འབུམ།
-      link: /gsung-bum/kongtrul/
-      i18n: { zh: 蒋贡康楚仁波切文集, zht: 蔣貢康楚仁波切文集, en: "Collected Works of Jamgön Kongtrul" }
+    - title: ཀོང་སྤྲུལ་རིན་པོ་ཆེའི་གསུང་འབུམ། རྒྱ་ཆེན་བཀའ་མཛོད།
+      link: /gsung-bum/kongtrul-kadzo/
+      i18n: { zh: 蒋贡康楚仁波切文集·广大教藏, zht: 蔣貢康楚仁波切文集·廣大教藏, en: "Collected Works of Jamgön Kongtrul: Gyachen Kadzö" }
     - title: དྭགས་པོ་བཀྲ་ཤིས་རྣམ་རྒྱལ་གསུང་འབུམ།
       i18n: { zh: 达波札西南嘉文集, zht: 達波札西南嘉文集, en: "Collected Works of Dakpo Tashi Namgyal" }
     - title: འཇམ་མགོན་མི་ཕམ་རིན་པོ་ཆེའི་གསུང་འབུམ།
