@@ -1,6 +1,6 @@
 ---
 layout: page
-title: གོ་རམས་པ་བསོད་ནམས་སེང་གེའི་གསུང་འབུམ།
+title: ཀུན་མཁྱེན་གོ་རམས་པ་བསོད་ནམས་སེང་གེའི་གསུང་འབུམ་པོད། བ༽
 # ndllib.org KGS001–KGS016 录入本十六函；scripts/import_ndllib.py 导入，只收藏文
 search: false
 catalog:

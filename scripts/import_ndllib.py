@@ -25,7 +25,9 @@ def main(raw, prefix, title, note):
             body = re.sub(r'\s+', ' ', body)
             if not body: continue
             n += 1
-            write_text(os.path.join(ROOT, 'texts', prefix, f'v{v:02d}', f'{n:03d}.md'), fix_title(t['title']), n, body)
+            title = t['title'].strip()
+            if len(title) > 300: title = title[:title.index('།') + 1] if '།' in title else title[:200]   # 个别篇名误收了正文
+            write_text(os.path.join(ROOT, 'texts', prefix, f'v{v:02d}', f'{n:03d}.md'), fix_title(title), n, body)
         vols.append((v, n))
     base = os.path.join(ROOT, prefix); os.makedirs(base, exist_ok=True)
     items = ''.join(f'    - title: {LET[v - 1]}\n      link: /{prefix}/v{v:02d}/\n' for v, _ in vols)
