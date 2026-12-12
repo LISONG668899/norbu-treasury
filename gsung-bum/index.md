@@ -6,6 +6,7 @@ catalog:
   style: grid
   items:
     - title: ཀརྨ་པ་མི་བསྐྱོད་རྡོ་རྗེའི་གསུང་འབུམ།
+      link: /gsung-bum/mikyo-dorje/
       i18n: { zh: 噶玛巴·米觉多杰文集, zht: 噶瑪巴·米覺多傑文集, en: "Collected Works of Karmapa Mikyö Dorje" }
     - title: ཀརྨ་པ་ཆོས་གྲགས་རྒྱ་མཚོའི་གསུང་འབུམ།
       i18n: { zh: 噶玛巴·却扎嘉措文集, zht: 噶瑪巴·卻扎嘉措文集, en: "Collected Works of Karmapa Chödrak Gyatso" }
