@@ -8,6 +8,8 @@ catalog:
   items:
     - title: ཀ
       link: /gsung-bum/mikyo-dorje-sungbum/v01/
+    - title: ཁ
+      link: /gsung-bum/mikyo-dorje-sungbum/v02/
 ---
 
 <Catalog />
