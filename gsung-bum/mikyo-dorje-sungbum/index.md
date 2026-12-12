@@ -46,6 +46,8 @@ catalog:
       link: /gsung-bum/mikyo-dorje-sungbum/v19/
     - title: ཝ
       link: /gsung-bum/mikyo-dorje-sungbum/v20/
+    - title: ཞ
+      link: /gsung-bum/mikyo-dorje-sungbum/v21/
 ---
 
 <Catalog />
