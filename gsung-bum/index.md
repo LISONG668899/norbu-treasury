@@ -1,7 +1,7 @@
 ---
 layout: page
 title: གསུང་འབུམ་སྣ་ཚོགས་ཀྱི་སྐོར།
-# 没有 link 的条目内容尚未放入，只列标题（显示为灰色、不能点）；钦哲旺波、麦彭两部取自佛陀法藏的藏文本；释迦乔登（OpenPecha I3BE10380）、康楚《རྒྱ་ཆེན་བཀའ་མཛོད།》（OpenPecha I3B3BF097）取自 BDRC 扫描本 OCR；宗喀巴文集取自 ACIP 人工录入本（S5260–S5427）
+# 没有 link 的条目内容尚未放入，只列标题（显示为灰色、不能点）；钦哲旺波、麦彭两部取自佛陀法藏的藏文本；释迦乔登（OpenPecha I3BE10380）、康楚《རྒྱ་ཆེན་བཀའ་མཛོད།》（OpenPecha I3B3BF097）取自 BDRC 扫描本 OCR；宗喀巴文集（S5260–S5427）、色拉杰尊文集取自 ACIP 人工录入本
 catalog:
   style: grid
   items:
@@ -16,6 +16,7 @@ catalog:
       link: /gsung-bum/tsongkhapa/
       i18n: { zh: 宗喀巴大师文集, zht: 宗喀巴大師文集, en: "Collected Works of Tsongkhapa" }
     - title: སེ་ར་རྗེ་བཙུན་པའི་གསུང་འབུམ།
+      link: /gsung-bum/sera-jetsun/
       i18n: { zh: 色拉杰尊文集, zht: 色拉傑尊文集, en: "Collected Works of Sera Jetsun" }
     - title: གོ་རམས་པ་བསོད་ནམས་སེང་གེའི་གསུང་འབུམ།
       i18n: { zh: 果让巴·索南僧格文集, zht: 果讓巴·索南僧格文集, en: "Collected Works of Gorampa Sonam Senge" }

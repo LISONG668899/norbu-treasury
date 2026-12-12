@@ -5,6 +5,8 @@
 # 同一编号在压缩包里会因分类重复出现，只取一份；按 ACIP 的主题分类分组（每组一“函”目录页）。
 #
 # 用法：python3 scripts/import_acip_collection.py <SUNGBUM.zip> <起编号> <止编号> <网址前缀> <文集藏文名>
+#   或按作者（路径或文件名里的 ACIP 作者名）：起编号写 author:作者名，止编号写 0
+#   例：python3 scripts/import_acip_collection.py SUNGBUM.zip 'author:SE RA RJE BTZUN' 0 gsung-bum/sera-jetsun 'སེ་ར་རྗེ་བཙུན་པའི་གསུང་འབུམ།'
 #   例：python3 scripts/import_acip_collection.py SUNGBUM.zip 5260 5427 gsung-bum/tsongkhapa 'རྗེ་ཙོང་ཁ་པའི་གསུང་འབུམ།'
 # 需要：pip install pyewts
 # ============================================================
@@ -28,7 +30,10 @@ def main(zpath, lo, hi, prefix, title):
     for i in z.infolist():
         if i.is_dir(): continue
         m = re.search(r'/(S0?(\d{4,5})[A-Z0-9\-]*)_(.*)', i.filename)
-        if not m or not lo <= int(m.group(2)) <= hi: continue
+        if not m: continue
+        if isinstance(lo, str):
+            if lo not in i.filename.upper(): continue
+        elif not lo <= int(m.group(2)) <= hi: continue
         files.setdefault(m.group(1), i)
         cats[m.group(1)][i.filename.split('/')[1].split('_')[0]] += 1
     groups = collections.defaultdict(list)
@@ -55,7 +60,7 @@ def main(zpath, lo, hi, prefix, title):
     base = os.path.join(ROOT, prefix); os.makedirs(base, exist_ok=True)
     items = ''.join(f'    - title: {t}\n      link: /{prefix}/v{v:02d}/\n' for v, t, _ in vols)
     open(os.path.join(base, 'index.md'), 'w', encoding='utf-8').write(
-        f'---\nlayout: page\ntitle: {title}\n# ACIP 录入本（S{lo}–S{hi}），scripts/import_acip_collection.py 导入，按 ACIP 主题分组，只收藏文\n'
+        f'---\nlayout: page\ntitle: {title}\n# ACIP 录入本（{lo if isinstance(lo, str) else f"S{lo}–S{hi}"}），scripts/import_acip_collection.py 导入，按 ACIP 主题分组，只收藏文\n'
         f'search: false\ncatalog:\n  style: shrine\n  items:\n{items}---\n\n<Catalog />\n')
     for v, t, n in vols:
         d = os.path.join(base, f'v{v:02d}'); os.makedirs(d, exist_ok=True)
@@ -66,4 +71,5 @@ def main(zpath, lo, hi, prefix, title):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4].strip('/'), sys.argv[5])
+    a = sys.argv[2]
+    main(sys.argv[1], a[7:] if a.startswith('author:') else int(a), int(sys.argv[3]), sys.argv[4].strip('/'), sys.argv[5])
