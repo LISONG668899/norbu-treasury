@@ -1,0 +1,37 @@
+# stream splitter for miscellany volumes: item starts on shared pages located at section markers
+import sys,os,re,json
+import pyewts; conv=pyewts.pyewts()
+d=sys.argv[1]; outline=json.load(open(sys.argv[2]))
+src=open('/home/claude/ocr/build4.py').read()
+exec(src[src.index("L=json.load"):src.index("ids={x['id']")])   # builds P
+ids={x['id'] for x in outline}
+leaves=sorted([x for x in outline if x['page'] and not any(p in ids for p in x['parts']) and 'dkar chag' not in x['label']],key=lambda x:(x['page'],x['idx']))
+S='';off={}
+first=leaves[0]['page']; last=max((x['end'] or x['page']) for x in leaves)
+for n in range(first,last+2):
+    off[n]=len(S)
+    if n>last or n not in P: continue
+    k,lines,flat,t=P[n]
+    if k in('vollabel','picture'): continue
+    if k=='short' and re.search(r'བཞུགས|ཞུགས',flat) and score(flat)>0: continue
+    S+=' '.join(lines)+' '
+MK=re.compile(r'[༄༈]|རྒྱ་གར་སྐད')
+starts=[];merged=0
+for i,it in enumerate(leaves):
+    p=it['page']; a,b=off[p],off.get(p+1,len(S))
+    if i and leaves[i-1]['page']<=p<= (leaves[i-1]['end'] or leaves[i-1]['page']):
+        prev=[s for s in starts if s is not None]; lo=max(a,(prev[-1] if prev else 0)+20)
+        m=MK.search(S,lo,b)
+        if m: starts.append(m.start())
+        else: starts.append(None); merged+=1
+    else: starts.append(a)
+works=[]
+for i,it in enumerate(leaves):
+    if starts[i] is None: continue
+    j=i+1
+    while j<len(leaves) and starts[j] is None: j+=1
+    e=starts[j] if j<len(leaves) else len(S)
+    body=re.sub(r'^[༄༅༈\s།]+','',S[starts[i]:e]).strip()
+    works.append({'title':conv.toUnicode(it['label'].strip('/ ').strip()),'ocr_title':'','body':body,'idx':it['idx'],'merged':j-i-1})
+print(len(leaves),'leaves ->',len(works),'works; merged',merged,'; chars',sum(len(w['body']) for w in works))
+json.dump(works,open(f'{d}/works.json','w'),ensure_ascii=False)
