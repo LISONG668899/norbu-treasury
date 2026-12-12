@@ -36,8 +36,6 @@ catalog:
       link: /gsung-bum/gorampa/v14/
     - title: བ
       link: /gsung-bum/gorampa/v15/
-    - title: མ
-      link: /gsung-bum/gorampa/v16/
 ---
 
 <Catalog />

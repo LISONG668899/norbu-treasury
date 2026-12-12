@@ -1,7 +1,7 @@
 ---
 layout: page
 title: ཡ
-# 第 24 函（6 篇）：清单存放在 R2，来自 texts/gsung-bum/shakya-chokden/v24/
+# 第 24 函（5 篇）：清单存放在 R2，来自 texts/gsung-bum/shakya-chokden/v24/
 search: false
 catalog:
   style: list
