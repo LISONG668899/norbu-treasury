@@ -5,7 +5,7 @@ d=sys.argv[1]; outline=json.load(open(sys.argv[2]))
 src=open('/home/claude/ocr/build4.py').read()
 exec(src[src.index("L=json.load"):src.index("ids={x['id']")])   # builds P
 ids={x['id'] for x in outline}
-leaves=sorted([x for x in outline if x['page'] and not any(p in ids for p in x['parts']) and 'dkar chag' not in x['label']],key=lambda x:(x['page'],x['idx']))
+leaves=sorted([x for x in outline if x['page'] and not any(p in ids for p in x['parts']) and not ('dkar chag' in x['label'] and ((x['end'] or x['page'])-x['page'])<20)],key=lambda x:(x['page'],x['idx']))
 S='';off={}
 first=leaves[0]['page']; last=max((x['end'] or x['page']) for x in leaves)
 for n in range(first,last+2):

@@ -18,7 +18,7 @@ for n in range(1,N+1):
     lines=[st(x) if j<2 else x for j,x in enumerate(lines)]
     P[n]=(kind,lines,flat,t)
 ids={x['id'] for x in outline}
-leaves=[x for x in outline if x['page'] and not any(p in ids for p in x['parts']) and 'dkar chag' not in x['label']]
+leaves=[x for x in outline if x['page'] and not any(p in ids for p in x['parts']) and not ('dkar chag' in x['label'] and ((x['end'] or x['page'])-x['page'])<20)]
 # drop containers that cover other leaves
 leaves=sorted(leaves,key=lambda x:(x['page'],x['end'] or x['page'],x['idx']))
 shared=sum(1 for i in range(1,len(leaves)) if leaves[i]['page']<=(leaves[i-1]['end'] or leaves[i-1]['page']))
