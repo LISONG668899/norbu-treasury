@@ -6,8 +6,11 @@ catalog:
   style: grid
   items:
     - title: ཀརྨ་པ་མི་བསྐྱོད་རྡོ་རྗེའི་གསུང་འབུམ།
-      link: /gsung-bum/mikyo-dorje/
+      link: /gsung-bum/mikyo-dorje-sungbum/
       i18n: { zh: 噶玛巴·米觉多杰文集, zht: 噶瑪巴·米覺多傑文集, en: "Collected Works of Karmapa Mikyö Dorje" }
+    - title: ཀརྨ་པ་མི་བསྐྱོད་རྡོ་རྗེའི་གཞུང་འགྲེལ་ཆེན་མོ།
+      link: /gsung-bum/mikyo-dorje/
+      i18n: { zh: 噶玛巴·米觉多杰大论注（录入本）, zht: 噶瑪巴·米覺多傑大論注（錄入本）, en: "Karmapa Mikyö Dorje: Major Commentaries (typed edition)" }
     - title: ཀརྨ་པ་ཆོས་གྲགས་རྒྱ་མཚོའི་གསུང་འབུམ།
       link: /gsung-bum/chodrak-gyatso/
       i18n: { zh: 噶玛巴·却扎嘉措文集, zht: 噶瑪巴·卻扎嘉措文集, en: "Collected Works of Karmapa Chödrak Gyatso" }

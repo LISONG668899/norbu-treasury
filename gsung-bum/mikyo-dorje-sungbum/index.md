@@ -1,0 +1,13 @@
+---
+layout: page
+title: ཀརྨ་པ་མི་བསྐྱོད་རྡོ་རྗེའི་གསུང་འབུམ།
+# 底本：《ཀརྨ་པ་སྐུ་ཕྲེང་རིམ་བྱོན་གྱི་གསུང་འབུམ་ཕྱོགས་བསྒྲིགས》（དཔལ་བརྩེགས，约2013）第 41–81 函，BDRC W3PD1288 影印本 OCR，未校勘；只收藏文
+search: false
+catalog:
+  style: shrine
+  items:
+    - title: ཀ
+      link: /gsung-bum/mikyo-dorje-sungbum/v01/
+---
+
+<Catalog />
