@@ -20,12 +20,14 @@ for _i,_x in enumerate(leaves):
 S='';off={}
 first=leaves[0]['page']; last=max((x['end'] or x['page']) for x in leaves)
 for n in range(first,last+2):
-    off[n]=len(S)
+    sep='' if (not S or S.endswith('་')) else ' '
+    off[n]=len(S)+len(sep)
     if n>last or n not in P: continue
     k,lines,flat,t=P[n]
     if k in('vollabel','picture'): continue
     if k=='short' and re.search(r'བཞུགས|ཞུགས',flat) and score(flat)>0: continue
-    S=J([S,J(lines)])+' '
+    tx=J(lines)
+    if tx: S+=sep+tx
 MK=re.compile(r'[༄༈]|རྒྱ་གར་སྐད')
 starts=[];merged=0
 for i,it in enumerate(leaves):
