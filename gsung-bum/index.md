@@ -1,7 +1,7 @@
 ---
 layout: page
 title: གསུང་འབུམ་སྣ་ཚོགས་ཀྱི་སྐོར།
-# 没有 link 的条目内容尚未放入，只列标题（显示为灰色、不能点）；钦哲旺波、麦彭两部取自佛陀法藏的藏文本
+# 没有 link 的条目内容尚未放入，只列标题（显示为灰色、不能点）；钦哲旺波、麦彭两部取自佛陀法藏的藏文本；释迦乔登（OpenPecha I3BE10380）、康楚《རྒྱ་ཆེན་བཀའ་མཛོད།》（OpenPecha I3B3BF097）取自 BDRC 扫描本 OCR
 catalog:
   style: grid
   items:
@@ -10,6 +10,7 @@ catalog:
     - title: ཀརྨ་པ་ཆོས་གྲགས་རྒྱ་མཚོའི་གསུང་འབུམ།
       i18n: { zh: 噶玛巴·却扎嘉措文集, zht: 噶瑪巴·卻扎嘉措文集, en: "Collected Works of Karmapa Chödrak Gyatso" }
     - title: པཎ་ཆེན་ཤཱག་མཆོག་གསུངས་འབུམ།
+      link: /gsung-bum/shakya-chokden/
       i18n: { zh: 班钦·释迦乔登文集, zht: 班欽·釋迦喬登文集, en: "Collected Works of Panchen Shakya Chokden" }
     - title: རྗེ་ཙོང་ཁ་པའི་གསུང་འབུམ།
       i18n: { zh: 宗喀巴大师文集, zht: 宗喀巴大師文集, en: "Collected Works of Tsongkhapa" }
@@ -21,6 +22,7 @@ catalog:
       link: /gsung-bum/khyentse-wangpo/
       i18n: { zh: 蒋扬钦哲旺波文集, zht: 蔣揚欽哲旺波文集, en: "Collected Works of Jamyang Khyentse Wangpo" }
     - title: ཀོང་སྤྲུལ་རིན་པོ་ཆེའི་གསུང་འབུམ།
+      link: /gsung-bum/kongtrul/
       i18n: { zh: 蒋贡康楚仁波切文集, zht: 蔣貢康楚仁波切文集, en: "Collected Works of Jamgön Kongtrul" }
     - title: དྭགས་པོ་བཀྲ་ཤིས་རྣམ་རྒྱལ་གསུང་འབུམ།
       i18n: { zh: 达波札西南嘉文集, zht: 達波札西南嘉文集, en: "Collected Works of Dakpo Tashi Namgyal" }
