@@ -1,7 +1,7 @@
 ---
 layout: page
 title: ཀོང་སྤྲུལ་རིན་པོ་ཆེའི་གསུང་འབུམ། རྒྱ་ཆེན་བཀའ་མཛོད།
-# 噶玛勒谢林 DharmaDownload 录入本（底本不丹帕罗版 BDRC W21808），第 1–14、16 函；第 15 函暂缺；只收藏文
+# 噶玛勒谢林 DharmaDownload 录入本（底本不丹帕罗版 BDRC W21808），第 1–14、16 函；第 15 函原本缺，从 ndllib.org 补入 3 篇（共 11 篇）；只收藏文
 search: false
 catalog:
   style: shrine
@@ -34,6 +34,8 @@ catalog:
       link: /gsung-bum/kongtrul-kadzo/v13/
     - title: ཕ
       link: /gsung-bum/kongtrul-kadzo/v14/
+    - title: བ
+      link: /gsung-bum/kongtrul-kadzo/v15/
     - title: མ
       link: /gsung-bum/kongtrul-kadzo/v16/
 ---
