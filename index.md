@@ -2,7 +2,7 @@
 layout: page
 title: པད་མ་དཀར་པོའི་རིག་མཛོད།
 title_i18n: { zh: 白莲花智慧宝藏, zht: 白蓮花智慧寶藏, en: "Lotus Wisdom Trove" }
-# 首页八大类：顺序即显示顺序；新增一类只需加几行
+# 首页九大类：顺序即显示顺序；新增一类只需加几行
 catalog:
   style: list
   items:
@@ -12,6 +12,9 @@ catalog:
     - title: སྡེ་དགེའི་བསྟན་འགྱུར་བཞུགས།
       link: /bstan-gyur/
       i18n: { zh: 德格丹珠尔, zht: 德格丹珠爾, en: "Derge Tengyur" }
+    - title: འབྲུག་ལུགས་གསུང་འབུམ་སྐོར།
+      link: /druk-gsung-bum/
+      i18n: { zh: 竹巴文集类, zht: 竹巴文集類, en: "Drukpa Collected Works" }
     - title: གསུང་འབུམ་སྣ་ཚོགས་ཀྱི་སྐོར།
       link: /gsung-bum/
       i18n: { zh: 各种文集类, zht: 各種文集類, en: "Collected Works" }
