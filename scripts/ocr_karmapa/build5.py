@@ -6,6 +6,10 @@ src=open('/home/claude/ocr/build4.py').read()
 exec(src[src.index("L=json.load"):src.index("ids={x['id']")])   # builds P
 ids={x['id'] for x in outline}
 leaves=sorted([x for x in outline if x['page'] and not any(p in ids for p in x['parts']) and not ('dkar chag' in x['label'] and ((x['end'] or x['page'])-x['page'])<20)],key=lambda x:(x['page'],x['idx']))
+for _i,_x in enumerate(leaves):
+    if not _x['end']:
+        _nx=[y['page'] for y in leaves[_i+1:] if y['page']>_x['page']]
+        _x['end']=(_nx[0]-1) if _nx else len(json.load(open(f'{d}/list.json')))
 S='';off={}
 first=leaves[0]['page']; last=max((x['end'] or x['page']) for x in leaves)
 for n in range(first,last+2):

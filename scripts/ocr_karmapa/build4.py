@@ -21,6 +21,10 @@ ids={x['id'] for x in outline}
 leaves=[x for x in outline if x['page'] and not any(p in ids for p in x['parts']) and not ('dkar chag' in x['label'] and ((x['end'] or x['page'])-x['page'])<20)]
 # drop containers that cover other leaves
 leaves=sorted(leaves,key=lambda x:(x['page'],x['end'] or x['page'],x['idx']))
+for _i,_x in enumerate(leaves):
+    if not _x['end']:
+        _nx=[y['page'] for y in leaves[_i+1:] if y['page']>_x['page']]
+        _x['end']=(_nx[0]-1) if _nx else len(json.load(open(f'{d}/list.json')))
 shared=sum(1 for i in range(1,len(leaves)) if leaves[i]['page']<=(leaves[i-1]['end'] or leaves[i-1]['page']))
 whole=len(leaves)>40 and shared/len(leaves)>0.3
 if whole:
