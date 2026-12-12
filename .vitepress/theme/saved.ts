@@ -12,6 +12,11 @@ export interface SavedItem {
   pos: number
 }
 
+
+/** 2026-12-12 竹巴噶举诸师文集从 gsung-bum/ 移到 druk-gsung-bum/：读者以前存的收藏、书签网址跟着改 */
+const MOVED = /^(\/(?:zh|zh-hant|en))?\/(t\/)?gsung-bum\/(tilopa|naropa|marpa|milarepa|gampopa|phag-mo-gru-pa|gling-ras-pa|gtsang-pa-rgya-ras|rgyal-dbang-chos-rje|lo-ras-pa|rgod-tshang-pa|seng-ge-mtshan-dgu|ba-ra-ba|padma-dkar-po|sangs-rgyas-rdo-rje)(\/|$)/
+export const movedPath = (p: string) => p.replace(MOVED, (_m, l = '', t = '', s, e) => `${l}/${t}druk-gsung-bum/${s}${e}`)
+
 const KEY = 'pk-saved'
 export const saved = ref<SavedItem[]>([])
 
@@ -19,6 +24,10 @@ export function loadSaved() {
   try {
     const raw = localStorage.getItem(KEY)
     saved.value = raw ? JSON.parse(raw) : []
+    if (saved.value.some((x) => movedPath(x.path) !== x.path)) {
+      saved.value = saved.value.map((x) => ({ ...x, path: movedPath(x.path) }))
+      persist()
+    }
   } catch {
     saved.value = []
   }

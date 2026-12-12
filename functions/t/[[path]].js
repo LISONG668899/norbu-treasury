@@ -5,6 +5,7 @@
 // ============================================================
 import { okKey } from '../api/_r2.js'
 
+const MOVED = /^gsung-bum\/(tilopa|naropa|marpa|milarepa|gampopa|phag-mo-gru-pa|gling-ras-pa|gtsang-pa-rgya-ras|rgyal-dbang-chos-rje|lo-ras-pa|rgod-tshang-pa|seng-ge-mtshan-dgu|ba-ra-ba|padma-dkar-po|sangs-rgyas-rdo-rje)\//
 const SITE = 'པད་མ་དཀར་པོའི་རིག་མཛོད།'
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 
@@ -29,6 +30,13 @@ function titleOf(raw) {
 export async function onRequestGet({ request, env, params }) {
   const parts = Array.isArray(params.path) ? params.path : [params.path || '']
   const key = parts.join('/').replace(/(\.html)?\/?$/, '')
+  // 2026-12-12 竹巴噶举诸师文集从 gsung-bum/ 移到 druk-gsung-bum/：旧网址跳到新网址
+  const moved = key.match(MOVED)
+  if (moved) {
+    const u = new URL(request.url)
+    u.pathname = '/t/druk-gsung-bum/' + key.slice('gsung-bum/'.length)
+    return Response.redirect(u.toString(), 301)
+  }
   // 正文原样取出（几 MB 的长篇也不在服务器上解析、重组 JSON，免得拖慢）
   const obj = okKey(key) && env.TEXTS ? await env.TEXTS.get(`texts/${key}.json`) : null
   const [raw, shellHtml] = await Promise.all([obj ? obj.text() : null, shell(request, env)])

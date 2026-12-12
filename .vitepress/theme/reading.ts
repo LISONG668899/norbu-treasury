@@ -6,6 +6,7 @@
 // “收藏”页的“书签”一栏、目录里经名旁的小书签都从这里来。
 // ============================================================
 import { ref } from 'vue'
+import { movedPath } from './saved'
 
 export interface Bookmark {
   path: string
@@ -25,6 +26,10 @@ export function loadBookmarks() {
   try {
     const raw = localStorage.getItem(KEY)
     bookmarks.value = raw ? JSON.parse(raw) : []
+    if (bookmarks.value.some((x) => movedPath(x.path) !== x.path)) {
+      bookmarks.value = bookmarks.value.map((x) => ({ ...x, path: movedPath(x.path) }))
+      persist()
+    }
   } catch {
     bookmarks.value = []
   }

@@ -3,7 +3,7 @@
 # ------------------------------------------------------------
 # 用法：python3 scripts/import_mixed_collection.py <计划.json>
 # 计划（由人工核对压缩包后写出，已排好序、已去掉目录签和重复本）：
-#   {"prefix": "gsung-bum/lo-ras-pa",
+#   {"prefix": "druk-gsung-bum/lo-ras-pa",
 #    "vols": [{"slug": "ka", "label": "ཀ",
 #              "files": [{"path": "/tmp/x/f0001.dct", "name": "2 KA ཐུབ་ལྔའི་…"}, …]}, …]}
 #   name 是原文件名去掉序号后的篇名，找不到篇题时用它

@@ -6,7 +6,7 @@
 import { data as pages } from './catalog.data.mts'
 
 export interface ScopeNode {
-  id: string                       // 目录页网址（藏文），例如 /gsung-bum/padma-dkar-po/
+  id: string                       // 目录页网址（藏文），例如 /druk-gsung-bum/padma-dkar-po/
   title: string                    // 藏文名
   i18n?: Record<string, string>    // 译名（只有首页各类和写了译名的文集有）
   children: ScopeNode[]

@@ -2,7 +2,7 @@
 # 把“古文新映”这类 .txt 文集（每篇一个 .txt，附 .g2.0f.txt 译文）转成 texts/ 里的 .md，只取藏文
 # ------------------------------------------------------------
 # 用法：python3 scripts/import_txt_collection.py <压缩包.rar|.zip|目录> <网址前缀> [分函.json]
-#   例：python3 scripts/import_txt_collection.py 01帝洛巴文集.rar gsung-bum/tilopa
+#   例：python3 scripts/import_txt_collection.py 01帝洛巴文集.rar druk-gsung-bum/tilopa
 # 分函：默认按子文件夹分函（marpa01、marpa02 → ཀ、ཁ）；没有子文件夹的整部算一函 ཀ。
 #   分函.json 可另行指定：[[篇号前缀, …], …] 每个子列表一函；篇号前缀写文件名开头（如 "milarepa02"），
 #   写成 "milarepa01@1" 表示只取该篇页码第一段为 1 的部分（一篇跨两函时用）。
