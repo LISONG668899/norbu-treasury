@@ -18,6 +18,8 @@ catalog:
       link: /gsung-bum/chodrak-gyatso/v05/
     - title: ཆ
       link: /gsung-bum/chodrak-gyatso/v06/
+    - title: ཇ
+      link: /gsung-bum/chodrak-gyatso/v07/
 ---
 
 <Catalog />
