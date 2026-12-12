@@ -84,6 +84,8 @@ catalog:
       link: /gsung-bum/mikyo-dorje-sungbum/v38/
     - title: ཏི
       link: /gsung-bum/mikyo-dorje-sungbum/v39/
+    - title: ཐི
+      link: /gsung-bum/mikyo-dorje-sungbum/v40/
 ---
 
 <Catalog />
