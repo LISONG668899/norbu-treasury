@@ -8,6 +8,8 @@ catalog:
   items:
     - title: ཀ
       link: /gsung-bum/chodrak-gyatso/v01/
+    - title: ཁ
+      link: /gsung-bum/chodrak-gyatso/v02/
 ---
 
 <Catalog />
