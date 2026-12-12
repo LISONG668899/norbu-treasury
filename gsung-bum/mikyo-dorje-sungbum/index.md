@@ -70,6 +70,8 @@ catalog:
       link: /gsung-bum/mikyo-dorje-sungbum/v31/
     - title: ཁི
       link: /gsung-bum/mikyo-dorje-sungbum/v32/
+    - title: གི
+      link: /gsung-bum/mikyo-dorje-sungbum/v33/
 ---
 
 <Catalog />
