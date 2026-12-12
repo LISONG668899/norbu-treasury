@@ -24,6 +24,8 @@ catalog:
       link: /gsung-bum/chodrak-gyatso/v08/
     - title: ཏ
       link: /gsung-bum/chodrak-gyatso/v09/
+    - title: ཐ
+      link: /gsung-bum/chodrak-gyatso/v10/
 ---
 
 <Catalog />

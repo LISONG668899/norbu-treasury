@@ -1,0 +1,11 @@
+---
+layout: page
+title: ཐ
+# 第 10 函（24 篇）：《ཀརྨ་པ་སྐུ་ཕྲེང་རིམ་བྱོན་གྱི་གསུང་འབུམ་ཕྱོགས་བསྒྲིགས》第 38 函（BDRC W3PD1288 影印，tesseract OCR，未校勘）；清单存放在 R2，来自 texts/gsung-bum/chodrak-gyatso/v10/
+search: false
+catalog:
+  style: list
+  texts: gsung-bum/chodrak-gyatso/v10
+---
+
+<Catalog />
